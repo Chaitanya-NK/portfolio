@@ -202,3 +202,13 @@ section[id]{scroll-margin-top:4.5rem}
 .site { --site-w: 64rem; }
 @media (min-width: 1536px) { .site { --site-w: 74rem; } }
 @media (min-width: 1920px) { .site { --site-w: 84rem; } }
+
+/* Admin sidebar: thin, dark scrollbar that matches the panel */
+.admin-root aside nav[aria-label="Sidebar"] {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+.admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar { width: 6px; }
+.admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar-track { background: transparent; }
+.admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.14); border-radius: 9999px; }
+.admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar-thumb:hover { background: rgb(255 255 255 / 0.28); }
