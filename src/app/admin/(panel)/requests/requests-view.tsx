@@ -2,14 +2,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Badge } from "@/components/kinetic/badge";
+import { Select } from "@/components/kinetic/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { Copy, Link as LinkIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { createRequest, deleteRequest, rejectRequest, approveRequest } from "./actions";
 
 type Req = {
@@ -67,17 +66,17 @@ export function RequestsView({ initial }: { initial: Req[] }) {
   }
 
   const badge = (r: Req) =>
-    r.status === "submitted" ? <Badge>Needs review</Badge>
-    : r.status === "approved" ? <Badge variant="secondary">Published</Badge>
-    : r.status === "rejected" ? <Badge variant="secondary">Rejected</Badge>
-    : expired(r) ? <Badge variant="secondary">Expired</Badge>
-    : <Badge variant="secondary">Waiting</Badge>;
+    r.status === "submitted" ? <Badge variant="solid">Needs review</Badge>
+    : r.status === "approved" ? <Badge variant="neutral">Published</Badge>
+    : r.status === "rejected" ? <Badge variant="neutral">Rejected</Badge>
+    : expired(r) ? <Badge variant="neutral">Expired</Badge>
+    : <Badge variant="neutral">Waiting</Badge>;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-neutral-600">{pending ? `${pending} submission${pending === 1 ? "" : "s"} waiting for your review.` : "Create a private link, send it to someone, and approve what they write."}</p>
-        <Button onClick={() => setCreating(true)}><LinkIcon className="mr-2 h-4 w-4" />New request link</Button>
+        <Button onClick={() => setCreating(true)} size="sm"><LinkIcon className="mr-2 h-4 w-4" />New request link</Button>
       </div>
 
       {list.length === 0 && <p className="rounded-xl border border-dashed bg-white p-8 text-center text-sm text-neutral-500">No requests yet.</p>}
@@ -112,19 +111,14 @@ export function RequestsView({ initial }: { initial: Req[] }) {
           </label>
           <div className="flex flex-col gap-1 text-sm font-medium">
             Link works for
-            <Select value={days} onValueChange={(v) => v != null && setDays(String(v))}>
-              <SelectTrigger aria-label="Expiry"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">7 days</SelectItem>
-                <SelectItem value="30">30 days</SelectItem>
-                <SelectItem value="90">90 days</SelectItem>
-              </SelectContent>
-            </Select>
+            <Select value={days} onValueChange={(v) => v != null && setDays(String(v))}
+  options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }, { value: "90", label: "90 days" }]} aria-label="Expiry"
+/>
           </div>
           <p className="text-xs text-neutral-500">The link can be used once. Nothing is published until you approve it.</p>
           <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={() => setCreating(false)}>Cancel</Button>
-            <Button disabled={busy} onClick={create}>{busy ? "Creating…" : "Create and copy link"}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => setCreating(false)} size="sm">Cancel</Button>
+            <Button disabled={busy} onClick={create} size="sm">{busy ? "Creating…" : "Create and copy link"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -146,8 +140,8 @@ export function RequestsView({ initial }: { initial: Req[] }) {
           </div>
           <p className="text-xs text-neutral-500">You can fix typos before publishing. They agreed to public display when they submitted.</p>
           <DialogFooter className="gap-2">
-            <Button variant="outline" disabled={busy} onClick={() => decide(false)}>Reject</Button>
-            <Button disabled={busy} onClick={() => decide(true)}>{busy ? "Saving…" : "Approve and publish"}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => decide(false)} size="sm">Reject</Button>
+            <Button disabled={busy} onClick={() => decide(true)} size="sm">{busy ? "Saving…" : "Approve and publish"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

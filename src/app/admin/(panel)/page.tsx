@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { contentIssues } from "@/lib/health";
 import { LiveVisitors } from "@/components/admin/live-visitors";
+import { StatCard } from "@/components/kinetic/stat-card";
+import { Inbox, FolderKanban, EyeOff } from "lucide-react";
 
 const TABLES: [string, string, string][] = [
   ["tools", "Tools", "/admin/tools"], ["skills", "Skills", "/admin/skills"],
@@ -38,9 +40,9 @@ async function Stats() {
     <div className="flex max-w-none flex-col gap-6">
       <LiveVisitors />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Link href="/admin/inbox" className={card}><div className="text-sm text-neutral-500">Unread messages</div><div className="text-3xl font-semibold">{unread}</div></Link>
-        <Link href="/admin/projects" className={card}><div className="text-sm text-neutral-500">Draft projects</div><div className="text-3xl font-semibold">{drafts}</div></Link>
-        <Link href="/admin/sections" className={card}><div className="text-sm text-neutral-500">Hidden sections</div><div className="text-3xl font-semibold">{hidden}</div></Link>
+        <Link href="/admin/inbox" className="block rounded-2xl transition-shadow hover:shadow-md"><StatCard label="Unread messages" value={unread} icon={<Inbox />} hint={unread ? "Waiting for a reply" : "All caught up"} /></Link>
+        <Link href="/admin/projects" className="block rounded-2xl transition-shadow hover:shadow-md"><StatCard label="Draft projects" value={drafts} icon={<FolderKanban />} hint="Not visible on the site" /></Link>
+        <Link href="/admin/sections" className="block rounded-2xl transition-shadow hover:shadow-md"><StatCard label="Hidden sections" value={hidden} icon={<EyeOff />} hint="Turned off in the builder" /></Link>
       </div>
       <div className={card}>
         <h2 className="mb-3 font-semibold">Content</h2>

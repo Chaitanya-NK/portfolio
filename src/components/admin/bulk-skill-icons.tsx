@@ -1,11 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/kinetic/button";
+import { Badge } from "@/components/kinetic/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { Select } from "@/components/kinetic/select";
+import { toast } from "@/components/kinetic/toast";
 import { guardUpload } from "@/lib/upload-guard";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { bulkSetSkillIcons } from "@/app/admin/(panel)/[entity]/bulk-actions";
 import { uploadFiles } from "@/lib/upload-store";
 
@@ -80,7 +80,7 @@ export function BulkSkillIcons({ skills }: { skills: Skill[] }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>Bulk icons</Button>
+      <Button variant="outline" onClick={() => setOpen(true)} size="sm">Bulk icons</Button>
       <Dialog open={open} onOpenChange={(o) => { if (!busy) { setOpen(o); if (!o) reset(); } }}>
         <DialogContent {...guardUpload} className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader><DialogTitle>Bulk add skill icons</DialogTitle></DialogHeader>
@@ -116,16 +116,12 @@ export function BulkSkillIcons({ skills }: { skills: Skill[] }) {
                       <span className="min-w-0 flex-1 truncate text-xs text-neutral-500">{d.file.name}</span>
                     </div>
                     <div className="sm:flex-1">
-                      <Select value={d.skillId} onValueChange={(v) => v != null && setDrafts((l) => l.map((x) => (x.key === d.key ? { ...x, skillId: String(v) } : x)))}>
-                        <SelectTrigger aria-label="Skill for this icon"><SelectValue>{sk ? `${sk.name} · ${sk.category}` : "No match, skip"}</SelectValue></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={NONE}>No match, skip</SelectItem>
-                          {skills.map((s) => <SelectItem key={s.id} value={s.id}>{s.name} · {s.category}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
+                      <Select value={d.skillId} onValueChange={(v) => v != null && setDrafts((l) => l.map((x) => (x.key === d.key ? { ...x, skillId: String(v) } : x)))}
+  options={[{ value: NONE, label: "No match, skip" }, ...skills.map((s) => ({ value: s.id, label: <>{s.name} · {s.category}</> }))]} aria-label="Skill for this icon"
+/>
                     </div>
                     <div className="flex items-center justify-between gap-2 sm:justify-end">
-                      {sk?.icon_url && <Badge variant="secondary">Replaces icon</Badge>}
+                      {sk?.icon_url && <Badge variant="neutral">Replaces icon</Badge>}
                       <Button type="button" variant="ghost" size="sm" onClick={() => setDrafts((l) => l.filter((x) => x.key !== d.key))}>Remove</Button>
                     </div>
                   </div>
@@ -135,8 +131,8 @@ export function BulkSkillIcons({ skills }: { skills: Skill[] }) {
           )}
 
           <DialogFooter className="gap-2">
-            <Button variant="outline" disabled={busy} onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
-            <Button disabled={busy || todo.length === 0} onClick={run}>
+            <Button variant="outline" disabled={busy} onClick={() => { setOpen(false); reset(); }} size="sm">Cancel</Button>
+            <Button disabled={busy || todo.length === 0} onClick={run} size="sm">
               {busy ? "Uploading…" : `Add ${todo.length} icon${todo.length === 1 ? "" : "s"}`}
             </Button>
           </DialogFooter>

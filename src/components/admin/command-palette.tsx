@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { CommandPalette as Palette, type CommandItem } from "@/components/kinetic/command-palette";
 import { searchAdmin, type Hit } from "@/app/admin/search-actions";
 import { logout } from "@/app/admin/actions";
 
@@ -15,7 +15,7 @@ const PAGES: [string, string][] = [
   ["Content checker", "/admin/checker"], ["Services", "/admin/services"], ["Notes", "/admin/notes"], ["Email signature", "/admin/signature"], ["Backup & restore", "/admin/backup"], ["Resume versions", "/admin/resume-versions"], ["Audit log", "/admin/audit"], ["Security", "/admin/security"], ["Settings", "/admin/settings"],
 ];
 
-export function SearchButton({ compact }: { compact?: boolean }) {
+export function SearchButton({ compact, collapsed }: { compact?: boolean; collapsed?: boolean }) {
   const fire = () => window.dispatchEvent(new Event("open-palette"));
   if (compact)
     return (
@@ -23,10 +23,20 @@ export function SearchButton({ compact }: { compact?: boolean }) {
         <Search className="h-5 w-5" />
       </button>
     );
+  if (collapsed)
+    return (
+      <button onClick={fire} aria-label="Search" className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white">
+        <Search className="h-[18px] w-[18px]" />
+      </button>
+    );
   return (
-    <button onClick={fire} className="mx-1 flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-neutral-400 hover:bg-white/10">
-      <Search className="h-4 w-4" />Search…
-      <kbd className="ml-auto rounded border border-white/15 px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+    <button
+      onClick={fire}
+      className="flex h-11 w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3.5 text-[15px] text-neutral-300 transition-colors hover:border-white/20 hover:bg-white/10 hover:text-white"
+    >
+      <Search className="h-[18px] w-[18px] shrink-0 text-neutral-400" />
+      <span className="flex-1 text-left">Search…</span>
+      <kbd className="rounded-md border border-white/15 px-1.5 py-0.5 font-mono text-[11px] text-neutral-400">⌘K</kbd>
     </button>
   );
 }
@@ -38,13 +48,9 @@ export function CommandPalette() {
   const [hits, setHits] = useState<Hit[]>([]);
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
-    };
     const ext = () => setOpen(true);
-    window.addEventListener("keydown", key);
     window.addEventListener("open-palette", ext);
-    return () => { window.removeEventListener("keydown", key); window.removeEventListener("open-palette", ext); };
+    return () => window.removeEventListener("open-palette", ext);
   }, []);
 
   useEffect(() => {
@@ -57,38 +63,26 @@ export function CommandPalette() {
   }, [q, open]);
 
   const go = useCallback((href: string) => { setOpen(false); router.push(href); }, [router]);
-  const groups = [...new Set(hits.map((h) => h.kind))];
+
+  const items: CommandItem[] = [
+    ...PAGES.map(([label, href]): CommandItem => ({ id: href, label, group: "Go to", onSelect: () => go(href) })),
+    { id: "new-post", label: "New blog post", group: "Actions", onSelect: () => go("/admin/blog/new") },
+    { id: "request-link", label: "Create testimonial request link", group: "Actions", onSelect: () => go("/admin/requests") },
+    { id: "live-site", label: "View live site", group: "Actions", onSelect: () => window.open("/", "_blank") },
+    { id: "resume", label: "View resume", group: "Actions", onSelect: () => window.open("/resume", "_blank") },
+    { id: "sign-out", label: "Sign out", group: "Actions", onSelect: () => { logout(); } },
+    ...hits.map((h): CommandItem => ({
+      id: `${h.kind}-${h.id}`, label: h.title, group: h.kind, shortcut: h.sub || undefined, forceMount: true, onSelect: () => go(h.href),
+    })),
+  ];
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} title="Search" description="Jump to a screen or find your content">
-      <Command>
-      <CommandInput placeholder="Search screens and content…" value={q} onValueChange={setQ} />
-      <CommandList>
-        <CommandEmpty>No results.</CommandEmpty>
-        <CommandGroup heading="Go to">
-          {PAGES.map(([label, href]) => (
-            <CommandItem key={href} value={label} onSelect={() => go(href)}>{label}</CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandGroup heading="Actions">
-          <CommandItem value="New blog post" onSelect={() => go("/admin/blog/new")}>New blog post</CommandItem>
-          <CommandItem value="Create testimonial request link" onSelect={() => go("/admin/requests")}>Create testimonial request link</CommandItem>
-          <CommandItem value="View live site" onSelect={() => { setOpen(false); window.open("/", "_blank"); }}>View live site</CommandItem>
-          <CommandItem value="View resume" onSelect={() => { setOpen(false); window.open("/resume", "_blank"); }}>View resume</CommandItem>
-          <CommandItem value="Sign out" onSelect={() => { setOpen(false); logout(); }}>Sign out</CommandItem>
-        </CommandGroup>
-        {groups.map((g) => (
-          <CommandGroup key={g} heading={g}>
-            {hits.filter((h) => h.kind === g).map((h) => (
-              <CommandItem key={`${h.kind}-${h.id}`} value={`${h.kind}-${h.id}`} forceMount onSelect={() => go(h.href)}>
-                {h.title}
-                {h.sub && <span className="ml-auto text-xs text-muted-foreground">{h.sub}</span>}
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        ))}
-      </CommandList>
-      </Command>
-    </CommandDialog>
+    <Palette
+      items={items}
+      open={open}
+      onOpenChange={setOpen}
+      placeholder="Search screens and content…"
+      onSearchChange={setQ}
+    />
   );
 }

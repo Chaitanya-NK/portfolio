@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
@@ -14,7 +15,7 @@ const display = Inter({ subsets: ["latin"], variable: "--font-display", weight: 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 // runs before first paint so there is no flash of the wrong theme
-const THEME_INIT = `try{var t=localStorage.getItem("site-theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}`;
+const THEME_INIT = `try{var t=localStorage.getItem("site-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { profile: p } = await getSiteData();
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { profile: p } = await getSiteData();
-  const accent = p.theme?.accent || "#C6F432";
+  const accent = p.theme?.accent || DEFAULT_ACCENT;
   const wrap = `site ${display.variable} ${mono.variable} flow-root min-h-dvh overflow-x-clip`;
 
   if (p.theme?.maintenance) {

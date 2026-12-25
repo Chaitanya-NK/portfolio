@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { Card, CardHeader, CardTitle } from "@/components/kinetic/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 type Factor = { id: string; friendly_name?: string | null };
 
@@ -70,7 +70,7 @@ export function MfaSetup() {
     <div className="flex max-w-2xl flex-col gap-6">
       <Card>
         <CardHeader><CardTitle>Two-factor authentication</CardTitle></CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <p className="text-sm text-neutral-600">
             {on
               ? "Enabled. You need a 6-digit code from your authenticator app every time you sign in, and the database refuses admin writes without it."
@@ -82,14 +82,14 @@ export function MfaSetup() {
               <Button variant="outline" size="sm" onClick={() => setConfirmRemove(f)}>Remove</Button>
             </div>
           ))}
-          {!on && !enroll && <Button className="w-fit" onClick={start} disabled={busy}>{busy ? "Starting…" : "Set up authenticator"}</Button>}
-        </CardContent>
+          {!on && !enroll && <Button className="w-fit" onClick={start} disabled={busy} size="sm">{busy ? "Starting…" : "Set up authenticator"}</Button>}
+        </div>
       </Card>
 
       {enroll && (
         <Card>
           <CardHeader><CardTitle>Scan and confirm</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <ol className="list-decimal space-y-1 pl-5 text-sm text-neutral-600">
               <li>Open your authenticator app and add a new account.</li>
               <li>Scan this QR code, or type the secret key manually.</li>
@@ -105,13 +105,13 @@ export function MfaSetup() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Input
-                className="w-40 text-center text-lg tracking-[0.3em]" inputMode="numeric" maxLength={6} placeholder="123456"
+                wrapperClassName="w-40 text-center text-lg tracking-[0.3em]" inputMode="numeric" maxLength={6} placeholder="123456"
                 value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-label="6-digit code"
               />
-              <Button onClick={verify} disabled={busy || code.length !== 6}>{busy ? "Verifying…" : "Confirm"}</Button>
-              <Button variant="ghost" onClick={() => setEnroll(null)}>Cancel</Button>
+              <Button onClick={verify} disabled={busy || code.length !== 6} size="sm">{busy ? "Verifying…" : "Confirm"}</Button>
+              <Button variant="ghost" onClick={() => setEnroll(null)} size="sm">Cancel</Button>
             </div>
-          </CardContent>
+          </div>
         </Card>
       )}
 
@@ -120,8 +120,8 @@ export function MfaSetup() {
           <DialogHeader><DialogTitle>Remove two-factor login?</DialogTitle></DialogHeader>
           <p className="text-sm text-neutral-600">Your admin will be protected by the password alone until you set it up again.</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmRemove(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={() => confirmRemove && remove(confirmRemove)}>Remove</Button>
+            <Button variant="outline" onClick={() => setConfirmRemove(null)} size="sm">Cancel</Button>
+            <Button variant="destructive" onClick={() => confirmRemove && remove(confirmRemove)} size="sm">Remove</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

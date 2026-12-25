@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Badge } from "@/components/kinetic/badge";
+import { Select } from "@/components/kinetic/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { bulkCreateSkills } from "@/app/admin/(panel)/[entity]/bulk-actions";
 
 type Row = { id: number; category: string; name: string; level: number };
@@ -81,7 +80,7 @@ export function BulkSkills({ existing }: { existing: string[] }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>Bulk import</Button>
+      <Button variant="outline" onClick={() => setOpen(true)} size="sm">Bulk import</Button>
       <Dialog open={open} onOpenChange={(o) => { if (!busy) { setOpen(o); if (!o) reset(); } }}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader><DialogTitle>Bulk import skills</DialogTitle></DialogHeader>
@@ -108,14 +107,13 @@ export function BulkSkills({ existing }: { existing: string[] }) {
             </label>
             <div className="flex flex-col gap-1 text-sm font-medium">
               Default level
-              <Select value={defLevel} onValueChange={(v) => v != null && setDefLevel(String(v))}>
-                <SelectTrigger aria-label="Default level"><SelectValue /></SelectTrigger>
-                <SelectContent>{["1", "2", "3", "4", "5"].map((l) => <SelectItem key={l} value={l}>{l} of 5</SelectItem>)}</SelectContent>
-              </Select>
+              <Select value={defLevel} onValueChange={(v) => v != null && setDefLevel(String(v))}
+  options={[...["1", "2", "3", "4", "5"].map((l) => ({ value: l, label: <>{l} of 5</> }))]} aria-label="Default level"
+/>
             </div>
           </div>
 
-          <div><Button type="button" variant="outline" onClick={preview} disabled={!text.trim()}>Preview skills</Button></div>
+          <div><Button type="button" variant="outline" onClick={preview} disabled={!text.trim()} size="sm">Preview skills</Button></div>
 
           {rows.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -123,14 +121,13 @@ export function BulkSkills({ existing }: { existing: string[] }) {
                 const dup = r.category.trim() && r.name.trim() && have.has(key(r.category, r.name));
                 return (
                   <div key={r.id} className={`flex flex-col gap-2 rounded-lg border p-2 sm:flex-row sm:items-center ${dup ? "opacity-60" : ""}`}>
-                    <Input className="sm:w-40" value={r.category} onChange={(e) => patch(r.id, { category: e.target.value })} aria-label="Category" placeholder="Category" />
-                    <Input className="sm:flex-1" value={r.name} onChange={(e) => patch(r.id, { name: e.target.value })} aria-label="Skill" placeholder="Skill" />
-                    <Select value={String(r.level)} onValueChange={(v) => v != null && patch(r.id, { level: Number(v) })}>
-                      <SelectTrigger className="sm:w-24" aria-label="Level"><SelectValue /></SelectTrigger>
-                      <SelectContent>{[1, 2, 3, 4, 5].map((l) => <SelectItem key={l} value={String(l)}>{l} / 5</SelectItem>)}</SelectContent>
-                    </Select>
+                    <Input wrapperClassName="sm:w-40" value={r.category} onChange={(e) => patch(r.id, { category: e.target.value })} aria-label="Category" placeholder="Category" />
+                    <Input wrapperClassName="sm:flex-1" value={r.name} onChange={(e) => patch(r.id, { name: e.target.value })} aria-label="Skill" placeholder="Skill" />
+                    <Select value={String(r.level)} onValueChange={(v) => v != null && patch(r.id, { level: Number(v) })}
+  options={[...[1, 2, 3, 4, 5].map((l) => ({ value: String(l), label: <>{l} / 5</> }))]} className="sm:w-24" aria-label="Level"
+/>
                     <div className="flex items-center justify-between gap-2 sm:justify-end">
-                      {dup && <Badge variant="secondary">Exists, skipped</Badge>}
+                      {dup && <Badge variant="neutral">Exists, skipped</Badge>}
                       <Button type="button" variant="ghost" size="sm" onClick={() => setRows((l) => l.filter((x) => x.id !== r.id))}>Remove</Button>
                     </div>
                   </div>
@@ -140,8 +137,8 @@ export function BulkSkills({ existing }: { existing: string[] }) {
           )}
 
           <DialogFooter className="gap-2">
-            <Button variant="outline" disabled={busy} onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
-            <Button disabled={busy || count === 0} onClick={run}>{busy ? "Importing…" : `Import ${count} skill${count === 1 ? "" : "s"}`}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => { setOpen(false); reset(); }} size="sm">Cancel</Button>
+            <Button disabled={busy || count === 0} onClick={run} size="sm">{busy ? "Importing…" : `Import ${count} skill${count === 1 ? "" : "s"}`}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

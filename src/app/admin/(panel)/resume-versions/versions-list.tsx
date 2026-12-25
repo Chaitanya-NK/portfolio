@@ -2,12 +2,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Badge } from "@/components/kinetic/badge";
+import { Switch } from "@/components/kinetic/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { Copy, ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { deleteVersion, setVersionPublished } from "./actions";
 
 type V = { id: string; slug: string; title: string; published: boolean; headline: string | null; updated_at: string };
@@ -29,7 +29,7 @@ export function VersionsList({ initial }: { initial: V[] }) {
             <div className="truncate text-sm text-neutral-500">/resume/{v.slug}</div>
             <div suppressHydrationWarning className="text-xs text-neutral-400">Updated {format(new Date(v.updated_at), "d MMM yyyy")}</div>
           </div>
-          {!v.published && <Badge variant="secondary">Hidden</Badge>}
+          {!v.published && <Badge variant="neutral">Hidden</Badge>}
           <Switch checked={v.published} aria-label="Published" onCheckedChange={async (c: boolean) => {
             setList((l) => l.map((x) => (x.id === v.id ? { ...x, published: c } : x)));
             const r = await setVersionPublished(v.id, c);
@@ -48,14 +48,14 @@ export function VersionsList({ initial }: { initial: V[] }) {
           <DialogHeader><DialogTitle>Delete “{del?.title}”?</DialogTitle></DialogHeader>
           <p className="text-sm text-neutral-600">Anyone with the link <code>/resume/{del?.slug}</code> will see a “not found” page.</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDel(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDel(null)} size="sm">Cancel</Button>
             <Button variant="destructive" onClick={async () => {
               const d = del!; setDel(null);
               const r = await deleteVersion(d.id);
               if (!r.ok) { toast.error(r.error ?? "Failed"); return; }
               setList((l) => l.filter((x) => x.id !== d.id));
               toast.success("Deleted");
-            }}>Delete</Button>
+            }} size="sm">Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

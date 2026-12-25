@@ -3,11 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Select } from "@/components/kinetic/select";
+import { toast } from "@/components/kinetic/toast";
 import { FileUpload } from "@/components/admin/file-upload";
 import { DateTimePicker } from "@/components/admin/date-picker";
 import { RichEditor } from "@/components/admin/rich-editor";
@@ -97,13 +96,13 @@ export function PostForm({ post }: { post: Post | null }) {
         <Link href="/admin/blog" className="text-sm text-indigo-600 underline">← All posts</Link>
         <div className="flex items-center gap-3">
           {dirty && <span className="text-xs text-amber-600">Unsaved changes</span>}
-          <Button onClick={save} disabled={busy}>{busy ? "Saving…" : status === "published" ? "Save & publish" : "Save draft"}</Button>
+          <Button onClick={save} disabled={busy} size="sm">{busy ? "Saving…" : status === "published" ? "Save & publish" : "Save draft"}</Button>
         </div>
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem] xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <Input
-            className="h-auto border-0 bg-transparent px-0 text-2xl font-bold sm:text-3xl shadow-none focus-visible:ring-0"
+            wrapperClassName="h-auto border-0 bg-transparent px-0 shadow-none focus-within:shadow-none" className="py-2 text-2xl font-bold sm:text-3xl"
             placeholder="Post title" aria-label="Post title" value={title}
             onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); setDirty(true); }}
           />
@@ -116,20 +115,16 @@ export function PostForm({ post }: { post: Post | null }) {
         </div>
         <div className="flex flex-col gap-4">
           <Box t="Publish">
-            <Select value={status} onValueChange={(v) => { if (v != null) { setStatus(String(v) as "draft" | "published"); setDirty(true); } }}>
-              <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="draft">Draft (hidden)</SelectItem>
-                <SelectItem value="published">Published</SelectItem>
-              </SelectContent>
-            </Select>
+            <Select value={status} onValueChange={(v) => { if (v != null) { setStatus(String(v) as "draft" | "published"); setDirty(true); } }}
+  options={[{ value: "draft", label: "Draft (hidden)" }, { value: "published", label: "Published" }]} aria-label="Status"
+/>
             <div className="flex flex-col gap-1 text-sm font-medium">
               Schedule (optional)
               <DateTimePicker value={sched} onChange={(v) => { setSched(v); setDirty(true); }} />
               <span className="text-xs font-normal text-neutral-500">Published posts with a future date stay hidden until then.</span>
             </div>
             <p className="text-xs text-neutral-500">{words} words · {Math.max(1, Math.ceil(words / 200))} min read</p>
-            <Button className="lg:hidden" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
+            <Button className="lg:hidden" onClick={save} disabled={busy} size="sm">{busy ? "Saving…" : "Save"}</Button>
           </Box>
           <Box t="Cover image">
             <FileUpload label="" folder="blog-covers" accept="image/*" defaultValue={cover} onChange={(u) => { setCover(u); setDirty(true); }} />

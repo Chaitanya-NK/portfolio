@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { toPublicExperience } from "@/lib/roles";
+import { LEGACY_ACCENT } from "@/lib/site/theme";
 
 export type Row = Record<string, any>;
 
@@ -37,6 +38,7 @@ export async function getSiteData() {
   return {
     profile: (() => {
       const p = (profile.data ?? {}) as Row;
+      if (p.theme?.accent && String(p.theme.accent).toLowerCase() === LEGACY_ACCENT) p.theme = { ...p.theme, accent: undefined };
       const until = p.theme?.availability_until;
       // the availability badge hides itself once its date has passed
       return until && new Date(until) <= new Date() ? { ...p, availability: null } : p;

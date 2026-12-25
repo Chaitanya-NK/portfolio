@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/kinetic/button";
+import { toast } from "@/components/kinetic/toast";
 import { getAnalytics } from "./actions";
 
 type Item = { label: string; value: number };
@@ -84,7 +84,7 @@ export function AnalyticsView({ initial }: { initial: Summary }) {
     <div className={`flex max-w-none flex-col gap-4 ${pending ? "opacity-60" : ""}`}>
       <div className="flex gap-2">
         {[7, 30, 90].map((d) => (
-          <Button key={d} size="sm" variant={days === d ? "default" : "outline"} onClick={() => pick(d)}>{d} days</Button>
+          <Button key={d} size="sm" variant={days === d ? "primary" : "outline"} onClick={() => pick(d)}>{d} days</Button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

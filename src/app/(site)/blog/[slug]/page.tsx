@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,7 +24,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const [post, { profile }] = await Promise.all([getPost(slug), getSiteData()]);
   if (!post) notFound();
   return (
-    <div style={{ ["--accent" as string]: profile.theme?.accent || "#C6F432" }}>
+    <div style={{ ["--accent" as string]: profile.theme?.accent || DEFAULT_ACCENT }}>
       <article className="mx-auto w-[min(92%,47.5rem)] py-12 sm:py-20">
         <Link href="/" className="text-sm text-[color:var(--muted)] hover:text-[color:var(--fg)]">← {profile.full_name || "Back to portfolio"}</Link>
         <h1 className="mt-6 font-[family-name:var(--font-display)] text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{post.title}</h1>

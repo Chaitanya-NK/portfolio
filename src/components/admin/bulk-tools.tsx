@@ -1,12 +1,12 @@
 "use client";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { Badge } from "@/components/kinetic/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { guardUpload } from "@/lib/upload-guard";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { bulkCreateTools } from "@/app/admin/(panel)/[entity]/bulk-actions";
 import { uploadFiles } from "@/lib/upload-store";
 
@@ -87,7 +87,7 @@ export function BulkTools({ existing }: { existing: string[] }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>Bulk import</Button>
+      <Button variant="outline" onClick={() => setOpen(true)} size="sm">Bulk import</Button>
       <Dialog open={open} onOpenChange={(o) => { if (!busy) { setOpen(o); if (!o) reset(); } }}>
         <DialogContent {...guardUpload} className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader><DialogTitle>Bulk import tools</DialogTitle></DialogHeader>
@@ -126,10 +126,10 @@ export function BulkTools({ existing }: { existing: string[] }) {
                       <img src={d.preview} alt="" className="h-10 w-10 shrink-0 rounded-md border bg-neutral-100 object-contain p-1" />
                       <span className="min-w-0 flex-1 truncate text-xs text-neutral-500 sm:hidden">{d.file.name}</span>
                     </div>
-                    <Input className="sm:flex-1" value={d.name} onChange={(e) => patch(d.id, "name", e.target.value)} aria-label="Tool name" placeholder="Name" />
-                    <Input className="sm:w-40" value={d.category} onChange={(e) => patch(d.id, "category", e.target.value)} aria-label="Category" placeholder="Category" />
+                    <Input wrapperClassName="sm:flex-1" value={d.name} onChange={(e) => patch(d.id, "name", e.target.value)} aria-label="Tool name" placeholder="Name" />
+                    <Input wrapperClassName="sm:w-40" value={d.category} onChange={(e) => patch(d.id, "category", e.target.value)} aria-label="Category" placeholder="Category" />
                     <div className="flex items-center justify-between gap-2 sm:justify-end">
-                      {dup && <Badge variant="secondary">Exists, skipped</Badge>}
+                      {dup && <Badge variant="neutral">Exists, skipped</Badge>}
                       <Button type="button" variant="ghost" size="sm" onClick={() => setDrafts((l) => l.filter((x) => x.id !== d.id))}>Remove</Button>
                     </div>
                   </div>
@@ -140,8 +140,8 @@ export function BulkTools({ existing }: { existing: string[] }) {
 
           <DialogFooter className="gap-2">
             {busy && <span className="mr-auto self-center text-sm text-neutral-500">Uploading {progress} of {newCount}…</span>}
-            <Button variant="outline" disabled={busy} onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
-            <Button disabled={busy || newCount === 0} onClick={run}>
+            <Button variant="outline" disabled={busy} onClick={() => { setOpen(false); reset(); }} size="sm">Cancel</Button>
+            <Button disabled={busy || newCount === 0} onClick={run} size="sm">
               {busy ? "Importing…" : `Import ${newCount} tool${newCount === 1 ? "" : "s"}`}
             </Button>
           </DialogFooter>

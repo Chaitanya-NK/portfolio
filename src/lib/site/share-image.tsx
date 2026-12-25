@@ -13,7 +13,7 @@ export function shareCard({ kicker, title, subtitle, tags, image, name, accent }
   const long = title.length > 60;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0A0A0F", color: "#F2F2F5" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#06141A", color: "#F2F2F5" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: 64 }}>
           <div style={{ display: "flex", fontSize: 28, color: accent, textTransform: "uppercase", letterSpacing: 3 }}>{kicker.slice(0, 48)}</div>
           <div style={{ display: "flex", flexDirection: "column" }}>

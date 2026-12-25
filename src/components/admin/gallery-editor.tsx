@@ -1,10 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { toast } from "@/components/kinetic/toast";
 import { ArrowDown, ArrowUp, ImagePlus, Sparkles, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { aiAltText } from "@/app/admin/ai-actions";
 import { uploadFiles } from "@/lib/upload-store";
 import type { GalleryItem } from "@/lib/case-study";
@@ -76,15 +76,15 @@ export function GalleryEditor({ value, onChange, folder = "projects" }: {
             <Input value={g.caption} onChange={(e) => set(i, { caption: e.target.value })} placeholder="Caption (optional)" aria-label="Caption" />
             <div className="flex gap-2">
               <Input value={g.alt} onChange={(e) => set(i, { alt: e.target.value })} placeholder="Alt text (describe the image)" aria-label="Alt text" />
-              <Button type="button" variant="outline" size="icon" disabled={aiIdx === i} onClick={() => suggest(i)} aria-label="Suggest alt text with AI" title="Suggest alt text with AI">
+              <Button type="button" variant="outline" size="icon-sm" disabled={aiIdx === i} onClick={() => suggest(i)} aria-label="Suggest alt text with AI" title="Suggest alt text with AI">
                 <Sparkles className="h-4 w-4" />
               </Button>
             </div>
           </div>
           <div className="flex shrink-0 gap-1 sm:flex-col">
-            <Button type="button" variant="ghost" size="icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
-            <Button type="button" variant="ghost" size="icon" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
-            <Button type="button" variant="ghost" size="icon" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove image"><Trash2 className="h-4 w-4" /></Button>
+            <Button type="button" variant="ghost" size="icon-sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
+            <Button type="button" variant="ghost" size="icon-sm" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
+            <Button type="button" variant="ghost" size="icon-sm" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove image"><Trash2 className="h-4 w-4" /></Button>
           </div>
         </div>
       ))}

@@ -1,9 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/kinetic/badge";
+import { DataTable, type DataTableColumn } from "@/components/kinetic/data-table";
+import { Select } from "@/components/kinetic/select";
 
 type L = {
   id: number; actor: string | null; action: string; entity: string | null;
@@ -16,43 +16,49 @@ const verb: Record<string, string> = {
   login: "signed in", logout: "signed out", login_failed: "failed sign-in", backup: "backed up", restore: "restored",
 };
 const variant = (a: string) =>
-  a === "delete" || a === "login_failed" ? "destructive" : a === "insert" ? "default" : "secondary";
+  a === "delete" || a === "login_failed" ? "danger" : a === "insert" ? "success" : "neutral";
 
 export function AuditLog({ logs }: { logs: L[] }) {
-  const [q, setQ] = useState("");
   const [entity, setEntity] = useState("all");
   const entities = useMemo(() => [...new Set(logs.map((l) => l.entity).filter(Boolean))].sort() as string[], [logs]);
-  const list = logs.filter((l) =>
-    (entity === "all" || l.entity === entity) &&
-    (!q || `${l.meta?.label ?? ""} ${l.meta?.email ?? ""} ${l.action} ${l.entity ?? ""}`.toLowerCase().includes(q.toLowerCase()))
-  );
+  const list = useMemo(() => logs.filter((l) => entity === "all" || l.entity === entity), [logs, entity]);
+  const detail = (l: L) =>
+    l.meta?.label || l.meta?.email || (l.action === "reorder" ? `${l.meta?.count ?? ""} items` : "");
+  const columns: DataTableColumn<L>[] = [
+    { key: "created_at", header: "When", label: "When", sortable: true, width: 180, accessor: (l) => new Date(l.created_at),
+      cell: (l) => <span suppressHydrationWarning className="text-neutral-500">{format(new Date(l.created_at), "dd MMM yyyy, HH:mm")}</span> },
+    { key: "action", header: "Action", label: "Action", sortable: true, width: 140, accessor: (l) => verb[l.action] ?? l.action,
+      cell: (l) => <Badge variant={variant(l.action)}>{verb[l.action] ?? l.action}</Badge> },
+    { key: "entity", header: "Area", label: "Area", sortable: true, width: 140, accessor: (l) => l.entity ?? "" },
+    { key: "detail", header: "Details", label: "Details", minWidth: 240, accessor: detail,
+      cell: (l) => (
+        <span className="text-neutral-600">
+          {detail(l)}
+          {l.meta?.changed?.length ? <span className="text-neutral-400"> · changed {l.meta.changed.join(", ")}</span> : null}
+        </span>
+      ) },
+    { key: "actor", header: "By", label: "By", width: 90, accessor: (l) => (l.actor ? "Admin" : "System") },
+  ];
   return (
-    <div className="flex max-w-none flex-col gap-4">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input placeholder="Search activity…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" className="sm:max-w-xs" />
-        <Select value={entity} onValueChange={(v) => v != null && setEntity(String(v))}>
-          <SelectTrigger className="w-full sm:w-52" aria-label="Filter by area"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All areas</SelectItem>
-            {entities.map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      {list.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-neutral-500">No activity yet.</p>}
-      <div className="flex flex-col gap-2">
-        {list.map((l) => (
-          <div key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-white p-3">
-            <Badge variant={variant(l.action)}>{verb[l.action] ?? l.action}</Badge>
-            <span className="text-sm font-medium">{l.entity}</span>
-            <span className="min-w-0 flex-1 basis-40 truncate text-sm text-neutral-600">
-              {l.meta?.label || l.meta?.email || (l.action === "reorder" ? `${l.meta?.count ?? ""} items` : "")}
-              {l.meta?.changed?.length ? <span className="text-neutral-400"> · changed {l.meta.changed.join(", ")}</span> : null}
-            </span>
-            <span className="text-xs text-neutral-500">{l.actor ? "Admin" : "System"}</span>
-            <span suppressHydrationWarning className="text-xs text-neutral-500">{format(new Date(l.created_at), "dd MMM yyyy, HH:mm")}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <DataTable
+      data={list}
+      getRowId={(l) => String(l.id)}
+      columns={columns}
+      searchable
+      searchPlaceholder="Search activity…"
+      pageSize={25}
+      storageKey="admin-audit-table"
+      emptyMessage="No activity yet."
+      toolbar={
+        <Select
+          value={entity}
+          onValueChange={(v) => v != null && setEntity(String(v))}
+          options={[{ value: "all", label: "All areas" }, ...entities.map((e) => ({ value: e, label: e }))]}
+          className="w-44"
+          size="sm"
+          aria-label="Filter by area"
+        />
+      }
+    />
   );
 }

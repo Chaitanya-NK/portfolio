@@ -2,9 +2,9 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { toast } from "@/components/kinetic/toast";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import type { Issue, Level } from "@/lib/health";
 import { checkLinks, type LinkReport, type LinkRow } from "./actions";
 
@@ -98,7 +98,7 @@ export function CheckerView({ issues }: { issues: Issue[] }) {
             if (!r.ok) { toast.error(r.error); return; }
             setReport(r.report);
             toast.success(r.report.broken.length ? `${r.report.broken.length} broken link${r.report.broken.length === 1 ? "" : "s"} found` : "No broken links");
-          })}>{pending ? "Checking…" : "Run link check"}</Button>
+          })} size="sm">{pending ? "Checking…" : "Run link check"}</Button>
         </div>
         {report && (
           <div className="flex flex-col gap-4">

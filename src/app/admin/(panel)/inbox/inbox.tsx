@@ -1,15 +1,14 @@
 "use client";
 import { useMemo, useState } from "react";
 import { format, isThisYear, isToday } from "date-fns";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Select } from "@/components/kinetic/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import {
   ArrowLeft, ChevronDown, ChevronUp, Copy, Inbox as InboxIcon, Mail, MailOpen, Paperclip, Search, Send, Star, Trash2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { LABELS, LABEL_STYLE } from "@/lib/labels";
 import { markReadMany, setStarred, deleteMany, sendReply, setLabels, saveTemplate, deleteTemplate } from "./actions";
 
@@ -94,8 +93,8 @@ function TemplatesDialog({ open, onClose, templates, setTemplates }: {
           <Textarea rows={6} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Message" aria-label="Message" />
           <p className="text-xs text-neutral-500">Use <code>{"{{name}}"}</code> for the sender’s first name and <code>{"{{my_name}}"}</code> for your name.</p>
           <div className="flex gap-2">
-            <Button onClick={save} disabled={busy || !title.trim() || !body.trim()}>{busy ? "Saving…" : "Save template"}</Button>
-            {editing && <Button variant="ghost" onClick={() => load(null)}>Cancel edit</Button>}
+            <Button onClick={save} disabled={busy || !title.trim() || !body.trim()} size="sm">{busy ? "Saving…" : "Save template"}</Button>
+            {editing && <Button variant="ghost" onClick={() => load(null)} size="sm">Cancel edit</Button>}
           </div>
         </div>
       </DialogContent>
@@ -140,25 +139,24 @@ function ReplyThread({ m, templates, myName, onSent, onManage }: {
         </div>
       ))}
       {m.email && !open && (
-        <Button className="w-fit" onClick={() => setOpen(true)}><Send className="mr-2 h-4 w-4" />{replies.length ? "Reply again" : "Reply"}</Button>
+        <Button className="w-fit" onClick={() => setOpen(true)} size="sm"><Send className="mr-2 h-4 w-4" />{replies.length ? "Reply again" : "Reply"}</Button>
       )}
       {open && (
         <div className="flex flex-col gap-2 rounded-xl border p-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-neutral-500">To: {m.email}</span>
             <div className="ml-auto flex items-center gap-2">
-              <Select value="" onValueChange={(v) => v && apply(String(v))}>
-                <SelectTrigger className="h-8 w-48" aria-label="Insert a template"><SelectValue placeholder="Insert a template…" /></SelectTrigger>
-                <SelectContent>{templates.map((t) => <SelectItem key={t.id} value={t.id}>{t.title}</SelectItem>)}</SelectContent>
-              </Select>
+              <Select value="" onValueChange={(v) => v && apply(String(v))}
+  options={[...templates.map((t) => ({ value: t.id, label: <>{t.title}</> }))]} className="h-8 w-48" aria-label="Insert a template" placeholder="Insert a template…"
+/>
               <Button type="button" variant="ghost" size="sm" onClick={onManage}>Manage</Button>
             </div>
           </div>
           <Input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject" />
           <Textarea rows={7} autoFocus value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write your reply…" aria-label="Reply" />
           <div className="flex flex-wrap gap-2">
-            <Button onClick={send} disabled={busy || !body.trim()}>{busy ? "Sending…" : "Send reply"}</Button>
-            <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+            <Button onClick={send} disabled={busy || !body.trim()} size="sm">{busy ? "Sending…" : "Send reply"}</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy} size="sm">Cancel</Button>
           </div>
         </div>
       )}
@@ -261,8 +259,7 @@ export function Inbox({ initial: initialList, templates: initialTpls, myName }: 
       <div className={`${openId ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-r`}>
         <div className="flex flex-col gap-2 border-b p-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <Input className="pl-9" placeholder="Search messages…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search messages" />
+            <Input leading={<Search />} placeholder="Search messages…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search messages" />
           </div>
           <div className="flex flex-wrap gap-1">
             {tabBtn("all", "All", inbox.length)}
@@ -271,13 +268,9 @@ export function Inbox({ initial: initialList, templates: initialTpls, myName }: 
             {tabBtn("spam", "Spam", spam)}
           </div>
           <div className="flex items-center gap-2">
-            <Select value={labelFilter} onValueChange={(v) => v != null && setLabelFilter(String(v))}>
-              <SelectTrigger className="h-8 flex-1" aria-label="Filter by label"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All labels</SelectItem>
-                {LABELS.filter((l) => l !== "Spam").map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <Select value={labelFilter} onValueChange={(v) => v != null && setLabelFilter(String(v))}
+  options={[{ value: "all", label: "All labels" }, ...LABELS.filter((l) => l !== "Spam").map((l) => ({ value: l, label: <>{l}</> }))]} className="h-8 flex-1" aria-label="Filter by label"
+/>
             <Button variant="ghost" size="sm" onClick={() => setManage(true)}>Templates</Button>
           </div>
         </div>
@@ -344,13 +337,13 @@ export function Inbox({ initial: initialList, templates: initialTpls, myName }: 
             <div className="flex flex-wrap items-center gap-1 border-b p-2">
               <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setOpenId(null)}><ArrowLeft className="mr-1 h-4 w-4" />Inbox</Button>
               <div className="ml-auto flex flex-wrap items-center gap-1">
-                <Button variant="ghost" size="icon" aria-label="Previous message" disabled={idx <= 0} onClick={() => step(-1)}><ChevronUp className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" aria-label="Next message" disabled={idx === -1 || idx >= shown.length - 1} onClick={() => step(1)}><ChevronDown className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" aria-label={current.is_starred ? "Remove star" : "Star message"} onClick={() => star(current)}>
+                <Button variant="ghost" size="icon-sm" aria-label="Previous message" disabled={idx <= 0} onClick={() => step(-1)}><ChevronUp className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label="Next message" disabled={idx === -1 || idx >= shown.length - 1} onClick={() => step(1)}><ChevronDown className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label={current.is_starred ? "Remove star" : "Star message"} onClick={() => star(current)}>
                   <Star className={`h-4 w-4 ${current.is_starred ? "fill-amber-400 text-amber-400" : ""}`} />
                 </Button>
-                <Button variant="ghost" size="icon" aria-label="Mark as unread" onClick={() => { mark([current.id], false); setOpenId(null); }}><Mail className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" aria-label="Delete message" className="text-red-600" onClick={() => setConfirm([current.id])}><Trash2 className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label="Mark as unread" onClick={() => { mark([current.id], false); setOpenId(null); }}><Mail className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label="Delete message" className="text-red-600" onClick={() => setConfirm([current.id])}><Trash2 className="h-4 w-4" /></Button>
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -404,7 +397,7 @@ export function Inbox({ initial: initialList, templates: initialTpls, myName }: 
                   </a>
                 )}
                 {current.email && (
-                  <Button variant="outline" className="h-10" onClick={() => { navigator.clipboard.writeText(current.email!); toast.success("Email copied"); }}>
+                  <Button variant="outline" className="h-10" onClick={() => { navigator.clipboard.writeText(current.email!); toast.success("Email copied"); }} size="sm">
                     <Copy className="mr-2 h-4 w-4" />Copy email
                   </Button>
                 )}
@@ -421,8 +414,8 @@ export function Inbox({ initial: initialList, templates: initialTpls, myName }: 
           <DialogHeader><DialogTitle>Delete {confirm?.length === 1 ? "this message" : `${confirm?.length} messages`}?</DialogTitle></DialogHeader>
           <p className="text-sm text-neutral-600">Any attached files are deleted too. This can’t be undone.</p>
           <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Cancel</Button>
-            <Button variant="destructive" disabled={busy} onClick={() => confirm && remove(confirm)}>{busy ? "Deleting…" : "Delete"}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)} size="sm">Cancel</Button>
+            <Button variant="destructive" disabled={busy} onClick={() => confirm && remove(confirm)} size="sm">{busy ? "Deleting…" : "Delete"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

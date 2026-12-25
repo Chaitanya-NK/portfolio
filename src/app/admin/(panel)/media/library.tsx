@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { Badge } from "@/components/kinetic/badge";
+import { Select } from "@/components/kinetic/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { Copy, ExternalLink, FileText, LayoutGrid, List, Search, Trash2, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { deleteMediaMany } from "./actions";
 import { uploadFiles } from "@/lib/upload-store";
 
@@ -106,26 +106,15 @@ export function Library({ initial }: { initial: F[] }) {
       </div>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
         <div className="relative lg:max-w-xs lg:flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-          <Input className="pl-9" placeholder="Search files…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search files" />
+            <Input leading={<Search />} placeholder="Search files…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search files" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Select value={folder} onValueChange={(v) => v != null && setFolder(String(v))}>
-            <SelectTrigger className="w-36" aria-label="Folder"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All folders</SelectItem>
-              {folders.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={sort} onValueChange={(v) => v != null && setSort(String(v))}>
-            <SelectTrigger className="w-36" aria-label="Sort"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="new">Newest first</SelectItem>
-              <SelectItem value="old">Oldest first</SelectItem>
-              <SelectItem value="name">Name A–Z</SelectItem>
-              <SelectItem value="size">Largest first</SelectItem>
-            </SelectContent>
-          </Select>
+          <Select value={folder} onValueChange={(v) => v != null && setFolder(String(v))}
+  options={[{ value: "all", label: "All folders" }, ...folders.map((f) => ({ value: f, label: <>{f}</> }))]} className="w-36" aria-label="Folder"
+/>
+          <Select value={sort} onValueChange={(v) => v != null && setSort(String(v))}
+  options={[{ value: "new", label: "Newest first" }, { value: "old", label: "Oldest first" }, { value: "name", label: "Name A–Z" }, { value: "size", label: "Largest first" }]} className="w-36" aria-label="Sort"
+/>
           <div className="ml-auto flex gap-1 rounded-lg border bg-white p-1 lg:ml-0">
             <button className={seg(view === "grid")} onClick={() => changeView("grid")} aria-label="Grid view" aria-pressed={view === "grid"}><LayoutGrid className="h-4 w-4" /></button>
             <button className={seg(view === "list")} onClick={() => changeView("list")} aria-label="List view" aria-pressed={view === "list"}><List className="h-4 w-4" /></button>
@@ -155,7 +144,7 @@ export function Library({ initial }: { initial: F[] }) {
             <div key={f.path} className={`group relative flex flex-col overflow-hidden rounded-lg border bg-white ${sel.has(f.path) ? "ring-2 ring-indigo-500" : ""}`}>
               <input type="checkbox" checked={sel.has(f.path)} onChange={() => toggle(f.path)} aria-label={`Select ${clean(f)}`}
                 className="absolute left-2 top-2 z-10 h-4 w-4" />
-              {f.used && <Badge className="absolute right-1.5 top-1.5 z-10 h-5 px-1.5 text-[10px]">In use</Badge>}
+              {f.used && <Badge className="absolute right-1.5 top-1.5 z-10 h-5 px-1.5 text-[10px]" variant="solid">In use</Badge>}
               <button onClick={() => setPreview(f)} className="aspect-square w-full bg-neutral-100" aria-label={`Preview ${clean(f)}`}>
                 <Thumb f={f} className="h-full w-full p-3" />
               </button>
@@ -185,7 +174,7 @@ export function Library({ initial }: { initial: F[] }) {
               <span className="hidden w-24 truncate text-xs text-neutral-500 sm:block">{f.folder}</span>
               <span className="hidden w-16 text-right text-xs text-neutral-500 sm:block">{bytes(f.size)}</span>
               <span suppressHydrationWarning className="hidden w-24 text-right text-xs text-neutral-500 md:block">{when(f.at)}</span>
-              {f.used ? <Badge className="h-5 px-1.5 text-[10px]">In use</Badge> : <span className="hidden w-12 sm:block" />}
+              {f.used ? <Badge className="h-5 px-1.5 text-[10px]" variant="solid">In use</Badge> : <span className="hidden w-12 sm:block" />}
               <div className="ml-auto flex gap-1">
                 <Button variant="outline" size="sm" className="h-8 px-2" onClick={() => copy(f.url)} aria-label="Copy URL"><Copy className="h-3.5 w-3.5" /></Button>
                 <Button variant="ghost" size="sm" className="h-8 px-2" aria-label="Delete" onClick={() => setConfirm([f])}><Trash2 className="h-3.5 w-3.5" /></Button>
@@ -217,8 +206,8 @@ export function Library({ initial }: { initial: F[] }) {
           )}
           <DialogFooter className="gap-2">
             <a href={preview?.url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm hover:bg-neutral-50"><ExternalLink className="h-4 w-4" />Open</a>
-            <Button variant="outline" onClick={() => preview && copy(preview.url)}>Copy URL</Button>
-            <Button variant="destructive" onClick={() => preview && setConfirm([preview])}>Delete</Button>
+            <Button variant="outline" onClick={() => preview && copy(preview.url)} size="sm">Copy URL</Button>
+            <Button variant="destructive" onClick={() => preview && setConfirm([preview])} size="sm">Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -233,8 +222,8 @@ export function Library({ initial }: { initial: F[] }) {
             This can’t be undone.
           </p>
           <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Cancel</Button>
-            <Button variant="destructive" disabled={busy} onClick={() => confirm && remove(confirm)}>{busy ? "Deleting…" : "Delete"}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => setConfirm(null)} size="sm">Cancel</Button>
+            <Button variant="destructive" disabled={busy} onClick={() => confirm && remove(confirm)} size="sm">{busy ? "Deleting…" : "Delete"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

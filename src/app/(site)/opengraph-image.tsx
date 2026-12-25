@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { ImageResponse } from "next/og";
 import { getSiteData } from "@/lib/site/data";
 
@@ -7,7 +8,7 @@ export const contentType = "image/png";
 
 export default async function Image() {
   const { profile: p } = await getSiteData();
-  const accent = p.theme?.accent || "#C6F432";
+  const accent = p.theme?.accent || DEFAULT_ACCENT;
   if (p.theme?.share_image_url) {
     return new ImageResponse(
       (

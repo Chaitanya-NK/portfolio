@@ -3,13 +3,12 @@ import { useState } from "react";
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, useSortable, arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Switch } from "@/components/kinetic/switch";
+import { Badge } from "@/components/kinetic/badge";
+import { Sheet, SheetContent, DialogHeader, DialogTitle } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { FileUpload } from "@/components/admin/file-upload";
 import { guardUpload } from "@/lib/upload-guard";
 import { saveSectionItem, deleteSectionItem, toggleSectionItem, reorderSectionItems } from "./actions";
@@ -28,8 +27,8 @@ function Editor({ sid, item, onClose, onSaved }: { sid: string; item: Item | nul
   const L = ({ t, children }: { t: string; children: React.ReactNode }) => <label className="flex flex-col gap-1 text-sm font-medium">{t}{children}</label>;
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent {...guardUpload} className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
-        <SheetHeader><SheetTitle>{item ? "Edit item" : "New item"}</SheetTitle></SheetHeader>
+      <SheetContent {...guardUpload} className="w-full overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>{item ? "Edit item" : "New item"}</DialogTitle></DialogHeader>
         <form className="flex flex-col gap-4 p-4" onSubmit={async (e) => {
           e.preventDefault(); setBusy(true);
           const r = await saveSectionItem(sid, item?.id ?? null, v);
@@ -49,7 +48,7 @@ function Editor({ sid, item, onClose, onSaved }: { sid: string; item: Item | nul
             Published (visible on site)
             <Switch checked={v.published} onCheckedChange={(c: boolean) => setV((s) => ({ ...s, published: c }))} aria-label="Published" />
           </div>
-          <div className="flex gap-2"><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button><Button type="button" variant="outline" onClick={onClose}>Cancel</Button></div>
+          <div className="flex gap-2"><Button type="submit" disabled={busy} size="sm">{busy ? "Saving…" : "Save"}</Button><Button type="button" variant="outline" onClick={onClose} size="sm">Cancel</Button></div>
         </form>
       </SheetContent>
     </Sheet>
@@ -67,7 +66,7 @@ function Row({ item, onEdit, onDelete, onToggle }: { item: Item; onEdit: () => v
         <div className="truncate text-sm text-neutral-500">{[item.data.subtitle, item.data.date_label].filter(Boolean).join(" · ")}</div>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        {!item.published && <Badge variant="secondary">Draft</Badge>}
+        {!item.published && <Badge variant="neutral">Draft</Badge>}
         <Switch checked={item.published} onCheckedChange={onToggle} aria-label="Published" />
         <Button variant="outline" size="sm" onClick={onEdit}>Edit</Button>
         <Button variant="ghost" size="sm" onClick={onDelete}>Delete</Button>
@@ -89,7 +88,7 @@ export function ItemsManager({ sid, initial }: { sid: string; initial: Item[] })
   };
   return (
     <div className="flex max-w-none flex-col gap-3">
-      <div className="flex justify-end"><Button onClick={() => setEditing({ item: null })}>+ Add item</Button></div>
+      <div className="flex justify-end"><Button onClick={() => setEditing({ item: null })} size="sm">+ Add item</Button></div>
       {items.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-neutral-500">No items yet. Add the first one.</p>}
       <div className="grid gap-3 min-[1700px]:grid-cols-2"><DndContext id="items-dnd" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>

@@ -1,3 +1,4 @@
+import { ProjectFilter } from "./project-filter";
 import { format } from "date-fns";
 import type { Row, SiteData } from "@/lib/site/data";
 import { ContactForm } from "./contact-form";
@@ -308,11 +309,17 @@ export function buildJourney(d: SiteData): JourneyEvent[] {
 }
 
 export function Projects({ items }: { items: Row[] }) {
+  const counts = new Map<string, number>();
+  for (const p of items) for (const t of new Set<string>(p.tags ?? [])) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const tags = [...counts].filter(([, n]) => n >= 2).sort((x, y) => y[1] - x[1]).slice(0, 6);
   return (
-    <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((p) => {
+    <ProjectFilter
+      tags={tags.length >= 2 ? tags : []}
+      cards={items.map((p) => {
         const case_ = Boolean(p.problem || p.approach || p.result || p.gallery?.length);
-        return (
+        return {
+          id: String(p.id), tags: (p.tags ?? []) as string[],
+          node: (
           <article key={p.id} className={`group relative flex flex-col overflow-hidden ${panel} transition duration-200 hover:border-[color:var(--line2)] motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-black/10 ${p.featured ? "lg:col-span-2" : ""}`}>
             {p.cover_url && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -341,9 +348,10 @@ export function Projects({ items }: { items: Row[] }) {
               </div>
             </div>
           </article>
-        );
+          ),
+        };
       })}
-    </div>
+    />
   );
 }
 
