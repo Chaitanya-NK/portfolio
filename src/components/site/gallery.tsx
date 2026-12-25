@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Masonry } from "@/components/kinetic/masonry";
 
 type Img = { url: string; alt?: string; caption?: string };
 
@@ -33,21 +34,21 @@ export function Gallery({ items }: { items: Img[] }) {
 
   return (
     <>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <Masonry columns={[1, 2, 2]} gap={16} className="list-none">
         {items.map((g, n) => (
-          <li key={n}>
+          <figure key={n} className="m-0">
             <button
               type="button" onClick={(e) => { opener.current = e.currentTarget; setI(n); }}
-              className="group block w-full overflow-hidden rounded-xl border border-[color:var(--line)] bg-[color:var(--surface2)] text-left"
+              className="group block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[color:var(--line)] bg-[color:var(--surface2)] text-left"
               aria-label={`View image ${n + 1} of ${items.length}${g.caption ? `: ${g.caption}` : ""}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={g.url} alt={g.alt || g.caption || ""} loading="lazy" className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+              <img src={g.url} alt={g.alt || g.caption || ""} loading="lazy" className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]" />
             </button>
-            {g.caption && <p className="mt-2 text-sm text-[color:var(--muted)]">{g.caption}</p>}
-          </li>
+            {g.caption && <figcaption className="mt-2 text-sm text-[color:var(--muted)]">{g.caption}</figcaption>}
+          </figure>
         ))}
-      </ul>
+      </Masonry>
 
       {cur && (
         <div
