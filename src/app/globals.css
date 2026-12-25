@@ -1,42 +1,45 @@
 @import "tailwindcss";
 @import "@kineticui/core/styles.css";
 
-/* Admin panel: Kinetic light theme. Portals (dialogs, menus) render on <body>,
+/* Admin panel: Kinetic ocean theme. Portals (dialogs, menus) render on <body>,
    so the tokens are applied to <html> whenever the admin shell is mounted. */
 html:has(.admin-root) {
-  --kn-code-bg: #f4f4f2;
-  --kn-code-foreground: #27272a;
-  --kn-code-muted: #68686f;
-  --kn-code-border: rgba(0, 0, 0, 0.08);
-  --kn-code-string: #15803d;
-  --kn-code-tag: #be185d;
-  --kn-code-number: #c2410c;
-  --kn-code-function: #4338ca;
-
-  --kn-background: #fafaf9;
-  --kn-surface: #ffffff;
-  --kn-surface-raised: #f4f4f5;
-  --kn-surface-overlay: #ffffff;
-  --kn-border: #e4e4e7;
-  --kn-border-strong: #d4d4d8;
-  --kn-foreground: #18181b;
-  --kn-muted: #52525b;
-  --kn-subtle: #68686f;
-  --kn-accent: #4d7c0f;
+  --kn-background: #f3f8fb;
+  --kn-surface: #fcfdfe;
+  --kn-surface-raised: #ebf1f4;
+  --kn-surface-overlay: #fefeff;
+  --kn-border: #dce3e7;
+  --kn-border-strong: #ccd4d8;
+  --kn-foreground: #0f2530;
+  --kn-muted: #53646d;
+  --kn-subtle: #56666f;
+  --kn-accent: #0e7490;
   --kn-accent-foreground: #ffffff;
-  --kn-accent-soft: #ecfccb;
-  --kn-accent-soft-foreground: #3f6212;
+  --kn-accent-soft: #d3e6ec;
+  --kn-accent-soft-foreground: #0e5c73;
   --kn-success: #047857;
-  --kn-success-soft: #d1fae5;
+  --kn-success-soft: #d2e6e4;
   --kn-warning: #b45309;
-  --kn-warning-soft: #fef3c7;
+  --kn-warning-soft: #eae1d9;
   --kn-danger: #b91c1c;
-  --kn-danger-soft: #fee2e2;
+  --kn-danger-soft: #ebd9dc;
   --kn-info: #3b4fe0;
-  --kn-info-soft: #e0e7ff;
-  --kn-ring: rgb(77 124 15 / 0.3);
+  --kn-info-soft: #d9e0f7;
+  --kn-ring: rgb(14 116 144 / 0.3);
   --kn-shadow: 0 16px 32px rgb(0 0 0 / 0.08);
+  --kn-code-bg: #eef4f7;
+  --kn-code-foreground: #0f2530;
+  --kn-code-muted: #53646d;
+  --kn-code-border: rgba(15, 37, 48, 0.1);
   color-scheme: light;
+}
+/* dark admin sidebar keeps Kinetic's dark tokens with the ocean accent */
+.admin-root .dark {
+  --kn-accent: #22b8d6;
+  --kn-accent-foreground: #04222c;
+  --kn-accent-soft: #0c2a33;
+  --kn-accent-soft-foreground: #8be0f2;
+  --kn-ring: rgb(34 184 214 / 0.35);
 }
 
 @layer base {
@@ -161,8 +164,8 @@ html[data-theme="light"] .site,.site[data-theme="light"]{--bg:#FAFAF7;--surface:
 @media (prefers-reduced-motion:reduce){.up-fill.live,.up-fill.indet,.up-eq i,.up-pop,.up-in,.up-shake{animation:none}.up-check path{animation:none;stroke-dashoffset:0}.up-fill{transition:none}}
 
 /* ---- public site: refined theme (overrides the earlier palette) ---- */
-.site{--bg:#0B0C0F;--surface:#111318;--surface2:#171A20;--line:#22252C;--line2:#343843;--fg:#ECEDEF;--fg2:#C4C7CE;--muted:#9096A2;--faint:#7C828E;--on-accent:#0B0C0F;font-family:var(--font-display),system-ui,sans-serif;font-size:.9375rem;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html[data-theme="light"] .site,.site[data-theme="light"]{--bg:#FAFAF8;--surface:#FFFFFF;--surface2:#F3F3F0;--line:#E4E4E0;--line2:#CFCFC9;--fg:#15171C;--fg2:#3A3E47;--muted:#5E6470;--faint:#6F7480}
+.site{--bg:#06141A;--surface:#0B1D25;--surface2:#10262F;--line:#1A323C;--line2:#27454F;--fg:#E8F3F7;--fg2:#C0D4DB;--muted:#8FA8B2;--faint:#7A929C;--on-accent:#04222C;font-family:var(--font-display),system-ui,sans-serif;font-size:.9375rem;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html[data-theme="light"] .site,.site[data-theme="light"]{--bg:#F3F8FB;--surface:#FCFDFE;--surface2:#EBF1F4;--line:#DCE3E7;--line2:#CCD4D8;--fg:#0F2530;--fg2:#2B4350;--muted:#53646D;--faint:#56666F}
 section[id]{scroll-margin-top:4.5rem}
 .rich{font-size:.96875rem;line-height:1.7}
 .rich h1{font-size:1.75rem;margin-top:1.4em}

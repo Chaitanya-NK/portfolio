@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { getPost, getSiteData } from "@/lib/site/data";
 import { shareCard, shareSize } from "@/lib/site/share-image";
 
@@ -15,6 +16,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     tags: post?.tags ?? undefined,
     image: post?.cover_url,
     name: p.full_name,
-    accent: p.theme?.accent || "#C6F432",
+    accent: p.theme?.accent || DEFAULT_ACCENT,
   });
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -13,7 +14,7 @@ async function Loader({ params }: { params: Promise<{ entity: string }> }) {
   const supabase = await createClient();
   const { data } = await supabase.from(cfg.table).select("*").order("sort_order");
   const { data: prof } = await supabase.from("profile").select("theme").eq("id", 1).single();
-  const accent = (prof?.theme as { accent?: string } | null)?.accent || "#C6F432";
+  const accent = (prof?.theme as { accent?: string } | null)?.accent || DEFAULT_ACCENT;
   return (
     <div>
       <h1 className="mb-1 text-2xl font-semibold">{cfg.title}</h1>

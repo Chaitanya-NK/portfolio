@@ -16,7 +16,7 @@ export async function saveSettings(_p: SettingsState, fd: FormData): Promise<Set
   const supabase = await requireAdmin();
 
   const accent = str(fd, "accent", 7);
-  if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return { ok: false, message: "Accent must be a hex color like #C6F432" };
+  if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return { ok: false, message: "Accent must be a hex color like #22B8D6" };
 
   const annText = str(fd, "ann_text", 160);
   const annUrl = str(fd, "ann_link_url", 300);

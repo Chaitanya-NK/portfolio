@@ -1,4 +1,5 @@
 "use client";
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { useActionState, useEffect, useState } from "react";
 import { format } from "date-fns";
 import { HexColorPicker } from "react-colorful";
@@ -12,7 +13,7 @@ import { Select } from "@/components/kinetic/select";
 import { FileUpload } from "@/components/admin/file-upload";
 import { DatePicker, DateTimePicker } from "@/components/admin/date-picker";
 
-const PRESETS = ["#C6F432", "#7DD3FC", "#F472B6", "#FBBF24", "#34D399", "#A78BFA"];
+const PRESETS = ["#22B8D6", "#C6F432", "#7DD3FC", "#F472B6", "#FBBF24", "#34D399", "#A78BFA"];
 
 function luminance(hex: string) {
   const n = parseInt(hex.slice(1), 16);
@@ -30,7 +31,7 @@ const L = ({ t, children }: { t: string; children: React.ReactNode }) => (
 
 export function SettingsForm({ theme, aiReady }: { theme: Record<string, any>; aiReady: boolean }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, null);
-  const [accent, setAccent] = useState<string>(theme.accent || "#C6F432");
+  const [accent, setAccent] = useState<string>(theme.accent || DEFAULT_ACCENT);
   const [resumeMode, setResumeMode] = useState<string>(theme.resume_mode || "upload");
   const ann = theme.announcement ?? {};
   const [annOn, setAnnOn] = useState<boolean>(Boolean(ann.enabled));
@@ -134,7 +135,7 @@ export function SettingsForm({ theme, aiReady }: { theme: Record<string, any>; a
               <PopoverTrigger className="flex h-10 items-center gap-2 rounded-md border px-3 text-sm" aria-label="Pick color">
                 <span className="h-5 w-5 rounded-full border" style={{ background: valid ? accent : "#000" }} />Pick color
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-3"><HexColorPicker color={valid ? accent : "#C6F432"} onChange={setAccent} /></PopoverContent>
+              <PopoverContent className="w-auto p-3"><HexColorPicker color={valid ? accent : DEFAULT_ACCENT} onChange={setAccent} /></PopoverContent>
             </Popover>
             <Input wrapperClassName="w-32" className="font-mono" value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Hex color" />
             <div className="flex flex-wrap gap-2">

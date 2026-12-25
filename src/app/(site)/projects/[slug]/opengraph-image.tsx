@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { getProject, getSiteData } from "@/lib/site/data";
 import { shareCard, shareSize } from "@/lib/site/share-image";
 import { normalizeGallery } from "@/lib/case-study";
@@ -17,6 +18,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     tags: proj?.tags ?? undefined,
     image: proj?.cover_url || (proj ? normalizeGallery(proj.gallery)[0]?.url : null),
     name: p.full_name,
-    accent: p.theme?.accent || "#C6F432",
+    accent: p.theme?.accent || DEFAULT_ACCENT,
   });
 }
