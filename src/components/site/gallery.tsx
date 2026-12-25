@@ -34,7 +34,7 @@ export function Gallery({ items }: { items: Img[] }) {
 
   return (
     <>
-      <Masonry columns={[1, 2, 2]} gap={16} className="list-none">
+      <Masonry columns={[1, 2, 3]} gap={12} className="list-none">
         {items.map((g, n) => (
           <figure key={n} className="m-0">
             <button

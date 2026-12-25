@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SidebarItem, SidebarSection } from "@/components/kinetic/sidebar";
 import {
   LayoutDashboard, UserRound, LayoutTemplate, Wrench, Sparkles, Briefcase, GraduationCap, Trophy, FolderKanban,
   HandPlatter, FileText, Quote, Send, PenLine, StickyNote, Images, Inbox, ListChecks, BarChart3, History,
@@ -48,30 +49,22 @@ const groups: { title?: string; items: Item[] }[] = [
 export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   return (
-    <nav className="flex flex-col gap-4" aria-label="Admin">
+    <>
       {groups.map((g, gi) => (
-        <div key={gi} className="flex flex-col gap-0.5">
-          {g.title && <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">{g.title}</p>}
-          {g.items.map(({ label, href, icon: Icon }) => {
-            const active = href === "/admin" ? path === href : path.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                  active ? "bg-white/10 text-white" : "text-neutral-400 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-lime-400" />}
-                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-lime-400" : "text-neutral-500 group-hover:text-neutral-300"}`} />
-                {label}
-              </Link>
-            );
-          })}
-        </div>
+        <SidebarSection key={gi} title={g.title}>
+          {g.items.map(({ label, href, icon: Icon }) => (
+            <SidebarItem
+              key={href}
+              as={Link}
+              href={href}
+              label={label}
+              icon={<Icon />}
+              active={href === "/admin" ? path === href : path.startsWith(href)}
+              onClick={onNavigate}
+            />
+          ))}
+        </SidebarSection>
       ))}
-    </nav>
+    </>
   );
 }
