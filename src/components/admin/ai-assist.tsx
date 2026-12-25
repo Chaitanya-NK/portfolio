@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/kinetic/button";
+import { toast } from "@/components/kinetic/toast";
 
 type Res = { ok: true; text: string } | { ok: false; error: string };
 

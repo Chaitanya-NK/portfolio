@@ -1,11 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { Switch } from "@/components/kinetic/switch";
+import { Card, CardHeader, CardTitle } from "@/components/kinetic/card";
+import { toast } from "@/components/kinetic/toast";
 import { Copy } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type Social = { platform?: string; label?: string; url: string };
 type P = {
@@ -103,7 +103,7 @@ export function SignatureBuilder({ p, site }: { p: P; site: string }) {
     <div className="grid gap-6 xl:grid-cols-2">
       <Card>
         <CardHeader><CardTitle>Details</CardTitle></CardHeader>
-        <CardContent className="grid gap-4">
+        <div className="grid gap-4">
           <Row label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Row>
           <Row label="Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} /></Row>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -156,28 +156,28 @@ export function SignatureBuilder({ p, site }: { p: P; site: string }) {
               </div>
             </div>
           )}
-        </CardContent>
+        </div>
       </Card>
 
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader><CardTitle>Preview</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <div ref={ref} className="overflow-x-auto rounded-lg border bg-white p-5" dangerouslySetInnerHTML={{ __html: html }} />
             <div className="flex flex-wrap gap-2">
-              <Button onClick={copyRich}><Copy className="mr-2 h-4 w-4" />Copy signature</Button>
-              <Button variant="outline" onClick={copyCode}>Copy HTML code</Button>
+              <Button onClick={copyRich} size="sm"><Copy className="mr-2 h-4 w-4" />Copy signature</Button>
+              <Button variant="outline" onClick={copyCode} size="sm">Copy HTML code</Button>
             </div>
-          </CardContent>
+          </div>
         </Card>
         <Card>
           <CardHeader><CardTitle>Where to paste it</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-3 text-sm text-neutral-600">
+          <div className="flex flex-col gap-3 text-sm text-neutral-600">
             <p><strong className="text-neutral-900">Gmail:</strong> Settings (gear) → See all settings → General → Signature → Create new → paste with Ctrl+V → Save changes.</p>
             <p><strong className="text-neutral-900">Outlook on the web:</strong> Settings → Accounts → Signatures → paste → Save.</p>
             <p><strong className="text-neutral-900">Outlook desktop:</strong> File → Options → Mail → Signatures → New → paste.</p>
             <p className="text-xs">The photo is loaded from your site, so recipients may need to click “show images”. Outlook desktop shows round photos as squares.</p>
-          </CardContent>
+          </div>
         </Card>
       </div>
     </div>

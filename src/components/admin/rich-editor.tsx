@@ -22,15 +22,15 @@ import {
   ImagePlus, Video, Undo2, Redo2, Highlighter, Subscript as SubIcon,
   Superscript as SupIcon, RemoveFormatting, Table as TableIcon, Sparkles,
 } from "lucide-react";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { Select } from "@/components/kinetic/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/kinetic/popover";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { createClient } from "@/lib/supabase/client";
 import { aiAltText } from "@/app/admin/ai-actions";
 import { uploadFiles } from "@/lib/upload-store";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 const lowlight = createLowlight(common);
 const COLORS = ["#fef08a", "#bbf7d0", "#bfdbfe", "#fbcfe8", "#fed7aa"];
@@ -187,16 +187,9 @@ export function RichEditor({ initialJSON, initialHTML, onChange }: {
           const s = String(v);
           if (s === "p") chain().setParagraph().run();
           else chain().setHeading({ level: Number(s) as 1 | 2 | 3 | 4 }).run();
-        }}>
-          <SelectTrigger className="h-8 w-32 shrink-0" aria-label="Text style"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="p">Paragraph</SelectItem>
-            <SelectItem value="1">Heading 1</SelectItem>
-            <SelectItem value="2">Heading 2</SelectItem>
-            <SelectItem value="3">Heading 3</SelectItem>
-            <SelectItem value="4">Heading 4</SelectItem>
-          </SelectContent>
-        </Select>
+        }}
+  options={[{ value: "p", label: "Paragraph" }, { value: "1", label: "Heading 1" }, { value: "2", label: "Heading 2" }, { value: "3", label: "Heading 3" }, { value: "4", label: "Heading 4" }]} className="h-8 w-32 shrink-0" aria-label="Text style"
+/>
         <Sep />
         <Btn label="Bold" active={editor.isActive("bold")} onClick={() => chain().toggleBold().run()}><Bold className={ic} /></Btn>
         <Btn label="Italic" active={editor.isActive("italic")} onClick={() => chain().toggleItalic().run()}><Italic className={ic} /></Btn>
@@ -248,7 +241,7 @@ export function RichEditor({ initialJSON, initialHTML, onChange }: {
       {editor.isActive("image") && (
         <div className="flex flex-wrap items-center gap-2 border-b bg-neutral-50 px-3 py-2 text-sm">
           <span className="font-medium">Image alt text</span>
-          <Input className="h-8 min-w-0 flex-1 basis-48 bg-white sm:max-w-md" placeholder="Describe the image for accessibility and SEO"
+          <Input wrapperClassName="h-9 min-w-0 flex-1 basis-48 sm:max-w-md" placeholder="Describe the image for accessibility and SEO"
             value={editor.getAttributes("image").alt ?? ""}
             onChange={(e) => editor.chain().updateAttributes("image", { alt: e.target.value }).run()} />
           <Button type="button" variant="outline" size="sm" disabled={altBusy} onClick={() => fillAlt(false)}><Sparkles className="mr-1.5 h-3.5 w-3.5" />{altBusy ? "Writing…" : "Suggest alt text"}</Button>
@@ -282,10 +275,8 @@ export function RichEditor({ initialJSON, initialHTML, onChange }: {
           <Select
             value={editor.getAttributes("codeBlock").language || "auto"}
             onValueChange={(v) => v != null && editor.chain().focus().updateAttributes("codeBlock", { language: String(v) === "auto" ? null : String(v) }).run()}
-          >
-            <SelectTrigger className="h-8 w-48" aria-label="Code language"><SelectValue /></SelectTrigger>
-            <SelectContent>{LANGS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
-          </Select>
+  options={[...LANGS.map(([v, l]) => ({ value: v, label: <>{l}</> }))]} className="h-8 w-48" aria-label="Code language"
+/>
           <span className="text-xs text-neutral-500">Pick “Mermaid diagram” and type e.g. <code>flowchart LR; A[Commit] --&gt; B[Build] --&gt; C[Deploy]</code></span>
         </div>
       )}
@@ -305,9 +296,9 @@ export function RichEditor({ initialJSON, initialHTML, onChange }: {
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyDialog(); } }} />
           <DialogFooter>
             {dialog === "link" && editor.isActive("link") && (
-              <Button variant="outline" onClick={() => { chain().extendMarkRange("link").unsetLink().run(); setDialog(null); }}>Remove link</Button>
+              <Button variant="outline" onClick={() => { chain().extendMarkRange("link").unsetLink().run(); setDialog(null); }} size="sm">Remove link</Button>
             )}
-            <Button onClick={applyDialog}>{dialog === "link" ? "Apply" : "Embed"}</Button>
+            <Button onClick={applyDialog} size="sm">{dialog === "link" ? "Apply" : "Embed"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

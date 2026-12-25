@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import { format } from "date-fns";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar } from "@/components/kinetic/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/kinetic/popover";
+import { Button } from "@/components/kinetic/button";
+import { Select } from "@/components/kinetic/select";
 
 const triggerCls =
-  "inline-flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 text-left text-sm font-normal shadow-xs outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 text-left text-sm font-normal text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--kn-ring)] data-[state=open]:border-accent";
 
 const toDate = (s: string) => {
   const [y, m, d] = s.slice(0, 10).split("-").map(Number);
@@ -22,24 +22,21 @@ function CalendarPopover({ date, onPick, onClear, placeholder }: {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className={triggerCls}>
-        <span className={date ? "" : "text-muted-foreground"}>
+        <span className={date ? "" : "text-subtle"}>
           {date ? format(date, "dd MMM yyyy") : placeholder}
         </span>
-        <span aria-hidden className="text-neutral-400">▾</span>
+        <span aria-hidden className="text-subtle">▾</span>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent className="w-auto p-3" align="start">
         <Calendar
           mode="single"
           selected={date}
           defaultMonth={date}
-          captionLayout="dropdown"
-          startMonth={new Date(1970, 0)}
-          endMonth={new Date(2040, 11)}
           onSelect={(d) => {
             if (d) { onPick(d); setOpen(false); }
           }}
         />
-        <div className="flex justify-end border-t p-2">
+        <div className="mt-2 flex justify-end border-t border-border pt-2">
           <Button type="button" variant="ghost" size="sm" onClick={() => { onClear(); setOpen(false); }}>
             Clear
           </Button>
@@ -80,14 +77,12 @@ export function DateTimePicker({ value, onChange }: { value: string; onChange: (
           onClear={() => onChange("")}
         />
       </div>
-      <Select value={hh} onValueChange={(h) => date && h && onChange(build(date, String(h), mm))}>
-        <SelectTrigger className="w-20" aria-label="Hour" disabled={!date}><SelectValue /></SelectTrigger>
-        <SelectContent>{HOURS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
-      </Select>
-      <Select value={MINUTES.includes(mm) ? mm : "00"} onValueChange={(m) => date && m && onChange(build(date, hh, String(m)))}>
-        <SelectTrigger className="w-20" aria-label="Minute" disabled={!date}><SelectValue /></SelectTrigger>
-        <SelectContent>{MINUTES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
-      </Select>
+      <Select value={hh} onValueChange={(h) => date && h && onChange(build(date, String(h), mm))}
+  options={[...HOURS.map((h) => ({ value: h, label: <>{h}</> }))]} className="w-20" aria-label="Hour" disabled={!date}
+/>
+      <Select value={MINUTES.includes(mm) ? mm : "00"} onValueChange={(m) => date && m && onChange(build(date, hh, String(m)))}
+  options={[...MINUTES.map((m) => ({ value: m, label: <>{m}</> }))]} className="w-20" aria-label="Minute" disabled={!date}
+/>
     </div>
   );
 }

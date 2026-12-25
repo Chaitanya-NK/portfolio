@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   AlertCircle, Check, File as FileIcon, FileText, Film, Image as ImageIcon, Maximize2, Minus, Music, RotateCcw, X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/kinetic/button";
 import {
   cancel, cancelAll, dismiss, getServerSnapshot, getSnapshot, retry, retryFailed, setMinimized, subscribe, type Item,
 } from "@/lib/upload-store";

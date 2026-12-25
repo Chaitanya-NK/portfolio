@@ -3,13 +3,13 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { Switch } from "@/components/kinetic/switch";
+import { Card, CardHeader, CardTitle } from "@/components/kinetic/card";
+import { toast } from "@/components/kinetic/toast";
 import { Download, FileUp, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TABLE_LABEL, type Backup } from "@/lib/backup";
 import { exportBackup, restoreBackup } from "./actions";
 
@@ -168,7 +168,7 @@ export function BackupManager({ last, lastLabel }: { last: string | null; lastLa
     <div className="grid max-w-4xl gap-6">
       <Card>
         <CardHeader><CardTitle>Download a backup</CardTitle></CardHeader>
-        <CardContent className="grid gap-4">
+        <div className="grid gap-4">
           <div className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${days === null || days > 30 ? "border-amber-300 bg-amber-50 text-amber-800" : "bg-neutral-50"}`}>
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span suppressHydrationWarning>
@@ -180,20 +180,20 @@ export function BackupManager({ last, lastLabel }: { last: string | null; lastLa
           <Toggle label="Include images" hint="Downloads a ZIP with every file from your media library. Larger, but complete." on={inclMedia} set={setInclMedia} />
           <Toggle label="Include inbox messages" hint="Adds messages and your replies. They contain other people’s details, so keep the file safe. Attachments aren’t included." on={inclMsgs} set={setInclMsgs} />
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={download} disabled={!!busy}><Download className="mr-2 h-4 w-4" />{busy && !loaded ? "Working…" : "Download backup"}</Button>
+            <Button onClick={download} disabled={!!busy} size="sm"><Download className="mr-2 h-4 w-4" />{busy && !loaded ? "Working…" : "Download backup"}</Button>
             {busy && !loaded && <span className="text-sm text-neutral-500">{busy}</span>}
           </div>
-        </CardContent>
+        </div>
       </Card>
 
       <Card>
         <CardHeader><CardTitle>Restore from a backup</CardTitle></CardHeader>
-        <CardContent className="grid gap-4">
+        <div className="grid gap-4">
           <input ref={fileRef} type="file" accept=".json,.zip,application/json,application/zip" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); }} />
           {!loaded ? (
             <div className="flex flex-col items-start gap-2">
-              <Button variant="outline" onClick={() => fileRef.current?.click()}><FileUp className="mr-2 h-4 w-4" />Choose a backup file (.json or .zip)</Button>
+              <Button variant="outline" onClick={() => fileRef.current?.click()} size="sm"><FileUp className="mr-2 h-4 w-4" />Choose a backup file (.json or .zip)</Button>
               <p className="text-sm text-neutral-500">You’ll see what’s inside and confirm before anything changes. A safety copy of your current content is downloaded first.</p>
             </div>
           ) : (
@@ -227,27 +227,27 @@ export function BackupManager({ last, lastLabel }: { last: string | null; lastLa
               {mode === "replace" && (
                 <div className="grid gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                   <p>Replace removes anything not in this backup. Your current content is saved to a file first, but please be sure.</p>
-                  <Input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Type REPLACE to confirm" aria-label="Type REPLACE to confirm" className="bg-white" />
+                  <Input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Type REPLACE to confirm" aria-label="Type REPLACE to confirm" />
                 </div>
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <Button onClick={run} disabled={!canRun} variant={mode === "replace" ? "destructive" : "default"}>
+                <Button onClick={run} disabled={!canRun} variant={mode === "replace" ? "destructive" : "primary"} size="sm">
                   {busy ? "Working…" : mode === "replace" ? "Replace my content" : "Merge backup in"}
                 </Button>
-                <Button variant="ghost" disabled={!!busy} onClick={() => { setLoaded(null); if (fileRef.current) fileRef.current.value = ""; }}>Cancel</Button>
+                <Button variant="ghost" disabled={!!busy} onClick={() => { setLoaded(null); if (fileRef.current) fileRef.current.value = ""; }} size="sm">Cancel</Button>
                 {busy && <span className="text-sm text-neutral-500">{busy}</span>}
               </div>
             </>
           )}
-        </CardContent>
+        </div>
       </Card>
 
       <Card>
         <CardHeader><CardTitle>Automatic weekly backup</CardTitle></CardHeader>
-        <CardContent className="text-sm text-neutral-600">
+        <div className="text-sm text-neutral-600">
           A scheduled job on your GitHub repository can save a content backup every Sunday and keep it for 90 days (open the repository’s <strong>Actions</strong> tab, then the “Weekly backup” run, then <strong>Artifacts</strong>). Automatic backups don’t include images, so still download a ZIP now and then.
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

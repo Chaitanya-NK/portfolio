@@ -1,8 +1,8 @@
 "use client";
 import { Suspense, useState } from "react";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/kinetic/button";
+import { Sheet, SheetContent, DialogTitle } from "@/components/kinetic/dialog";
 import { AdminNav } from "./admin-nav";
 import { CommandPalette, SearchButton } from "./command-palette";
 import { UploadCenter } from "./upload-center";
@@ -32,7 +32,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <strong className="text-white">Admin · Portfolio</strong>
         <SearchButton compact />
         <Button
-          variant="ghost" size="icon" aria-label="Open menu"
+          variant="ghost" size="icon-sm" aria-label="Open menu"
           className="text-white hover:bg-white/10 hover:text-white"
           onClick={() => setOpen(true)}
         >
@@ -43,8 +43,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <CommandPalette />
       <UploadCenter />
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="flex w-72 flex-col gap-4 overflow-y-auto border-0 bg-[#14161A] p-4 text-white">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
+        <SheetContent side="left" className="flex w-72 flex-col gap-4 overflow-y-auto border-0 bg-[#14161A] p-4 text-white [&>button]:text-white/70 [&>button:hover]:bg-white/10 [&>button:hover]:text-white">
+          <DialogTitle className="sr-only">Menu</DialogTitle>
           <strong className="px-3 pt-2">Admin · Portfolio</strong>
           <Nav onNavigate={() => setOpen(false)} />
           <SignOut />

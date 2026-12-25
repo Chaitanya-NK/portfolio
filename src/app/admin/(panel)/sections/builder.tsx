@@ -10,11 +10,11 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { toast } from "sonner";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/kinetic/switch";
+import { Input } from "@/components/kinetic/input";
+import { Button } from "@/components/kinetic/button";
+import { Badge } from "@/components/kinetic/badge";
+import { toast } from "@/components/kinetic/toast";
 import { reorderSections, setVisible, renameSection, addSection, deleteSection } from "./actions";
 
 type Section = { id: string; key: string; type: string; title: string; subtitle: string | null; visible: boolean };
@@ -42,9 +42,9 @@ function Row({ s, onChange, onRemove }: {
       className={`flex flex-wrap items-center gap-2 rounded-xl border bg-white p-3 sm:flex-nowrap sm:gap-3 ${isDragging ? "z-10 shadow-lg" : ""} ${s.visible ? "" : "opacity-60"}`}
     >
       <button aria-label="Drag to reorder" className="cursor-grab touch-none px-3 py-2 text-lg text-neutral-400" {...attributes} {...listeners}>⋮⋮</button>
-      <Input className="min-w-0 flex-1 basis-32 font-medium sm:max-w-48 sm:flex-none" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={save} aria-label="Section title" />
+      <Input wrapperClassName="min-w-0 flex-1 basis-32 sm:max-w-48 sm:flex-none" className="font-medium" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={save} aria-label="Section title" />
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:order-last sm:ml-0">
-        <Badge variant={editable ? "default" : "secondary"}>{s.type}</Badge>
+        <Badge variant={editable ? "solid" : "neutral"}>{s.type}</Badge>
         <Switch
           checked={s.visible}
           aria-label="Visible"
@@ -65,7 +65,7 @@ function Row({ s, onChange, onRemove }: {
           <Button variant="ghost" size="sm" onClick={async () => { onRemove(s.id); report(await deleteSection(s.id), "Deleted"); }}>Delete</Button>
         )}
       </div>
-      <Input className="order-last w-full sm:order-none sm:w-auto sm:flex-1" placeholder="Subtitle / heading text" value={sub} onChange={(e) => setSub(e.target.value)} onBlur={save} aria-label="Section subtitle" />
+      <Input wrapperClassName="order-last w-full sm:order-none sm:w-auto sm:flex-1" placeholder="Subtitle / heading text" value={sub} onChange={(e) => setSub(e.target.value)} onBlur={save} aria-label="Section subtitle" />
     </div>
   );
 }
@@ -113,8 +113,8 @@ export function SectionBuilder({ initial }: { initial: Section[] }) {
       >
         <Input placeholder="New section name (e.g. Services, Blog)" value={name} onChange={(e) => setName(e.target.value)} />
         <div className="flex gap-2">
-          <Button type="submit" disabled={pending} className="flex-1 sm:flex-none">+ Custom section</Button>
-          <Button type="button" variant="outline" disabled={pending} className="flex-1 sm:flex-none" onClick={() => add("blog")}>+ Blog section</Button>
+          <Button type="submit" disabled={pending} className="flex-1 sm:flex-none" size="sm">+ Custom section</Button>
+          <Button type="button" variant="outline" disabled={pending} className="flex-1 sm:flex-none" onClick={() => add("blog")} size="sm">+ Blog section</Button>
         </div>
       </form>
     </div>

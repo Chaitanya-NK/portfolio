@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input } from "@/components/kinetic/input";
+import { toast } from "@/components/kinetic/toast";
 import { Mic, Square, Trash2, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { uploadFiles } from "@/lib/upload-store";
 
 const MAX_SECONDS = 10;

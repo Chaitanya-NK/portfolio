@@ -1,9 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/kinetic/badge";
+import { Input } from "@/components/kinetic/input";
+import { Select } from "@/components/kinetic/select";
 
 type L = {
   id: number; actor: string | null; action: string; entity: string | null;
@@ -16,7 +16,7 @@ const verb: Record<string, string> = {
   login: "signed in", logout: "signed out", login_failed: "failed sign-in", backup: "backed up", restore: "restored",
 };
 const variant = (a: string) =>
-  a === "delete" || a === "login_failed" ? "destructive" : a === "insert" ? "default" : "secondary";
+  a === "delete" || a === "login_failed" ? "danger" : a === "insert" ? "success" : "neutral";
 
 export function AuditLog({ logs }: { logs: L[] }) {
   const [q, setQ] = useState("");
@@ -29,14 +29,10 @@ export function AuditLog({ logs }: { logs: L[] }) {
   return (
     <div className="flex max-w-none flex-col gap-4">
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Input placeholder="Search activity…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" className="sm:max-w-xs" />
-        <Select value={entity} onValueChange={(v) => v != null && setEntity(String(v))}>
-          <SelectTrigger className="w-full sm:w-52" aria-label="Filter by area"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All areas</SelectItem>
-            {entities.map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <Input placeholder="Search activity…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" wrapperClassName="sm:max-w-xs" />
+        <Select value={entity} onValueChange={(v) => v != null && setEntity(String(v))}
+  options={[{ value: "all", label: "All areas" }, ...entities.map((e) => ({ value: e, label: <>{e}</> }))]} className="w-full sm:w-52" aria-label="Filter by area"
+/>
       </div>
       {list.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-neutral-500">No activity yet.</p>}
       <div className="flex flex-col gap-2">

@@ -1,14 +1,13 @@
 "use client";
 import { useState } from "react";
 import { format } from "date-fns";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Switch } from "@/components/kinetic/switch";
+import { Badge } from "@/components/kinetic/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { Pin } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { createNote, updateNote, setNoteFlag, deleteNote } from "./actions";
 
 type Note = { id: string; body: string; link_url: string | null; tags: string[]; pinned: boolean; published: boolean; created_at: string };
@@ -76,7 +75,7 @@ export function NotesManager({ initial }: { initial: Note[] }) {
         <Fields v={draft} set={setDraft} onSubmit={post} />
         <div className="mt-2 flex items-center justify-between gap-3">
           <span className="text-xs text-neutral-500">Tip: Ctrl/⌘ + Enter posts it.</span>
-          <Button onClick={post} disabled={busy || draft.body.trim().length < 2}>{busy ? "Posting…" : "Post note"}</Button>
+          <Button onClick={post} disabled={busy || draft.body.trim().length < 2} size="sm">{busy ? "Posting…" : "Post note"}</Button>
         </div>
       </div>
 
@@ -88,15 +87,15 @@ export function NotesManager({ initial }: { initial: Note[] }) {
             <p className="whitespace-pre-wrap break-words text-sm">{n.body}</p>
             {(n.tags.length > 0 || n.link_url) && (
               <div className="flex flex-wrap items-center gap-2">
-                {n.tags.map((t) => <Badge key={t} variant="secondary">#{t}</Badge>)}
+                {n.tags.map((t) => <Badge key={t} variant="neutral">#{t}</Badge>)}
                 {n.link_url && <a href={n.link_url} target="_blank" rel="noreferrer" className="truncate text-xs text-indigo-600 underline">{n.link_url}</a>}
               </div>
             )}
             <div className="flex flex-wrap items-center gap-2">
               <span suppressHydrationWarning className="text-xs text-neutral-500">{format(new Date(n.created_at), "d MMM yyyy, h:mm a")}</span>
-              {!n.published && <Badge variant="secondary">Hidden</Badge>}
+              {!n.published && <Badge variant="neutral">Hidden</Badge>}
               <div className="ml-auto flex items-center gap-1">
-                <Button variant="ghost" size="icon" aria-label={n.pinned ? "Unpin note" : "Pin note"} aria-pressed={n.pinned} onClick={() => flag(n, "pinned", !n.pinned)}>
+                <Button variant="ghost" size="icon-sm" aria-label={n.pinned ? "Unpin note" : "Pin note"} aria-pressed={n.pinned} onClick={() => flag(n, "pinned", !n.pinned)}>
                   <Pin className={`h-4 w-4 ${n.pinned ? "fill-indigo-600 text-indigo-600" : ""}`} />
                 </Button>
                 <Switch checked={n.published} onCheckedChange={(c: boolean) => flag(n, "published", c)} aria-label="Published" />
@@ -113,8 +112,8 @@ export function NotesManager({ initial }: { initial: Note[] }) {
           <DialogHeader><DialogTitle>Edit note</DialogTitle></DialogHeader>
           <Fields v={edit} set={setEdit} />
           <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={() => setEditing(null)}>Cancel</Button>
-            <Button disabled={busy} onClick={saveEdit}>{busy ? "Saving…" : "Save"}</Button>
+            <Button variant="outline" disabled={busy} onClick={() => setEditing(null)} size="sm">Cancel</Button>
+            <Button disabled={busy} onClick={saveEdit} size="sm">{busy ? "Saving…" : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -124,14 +123,14 @@ export function NotesManager({ initial }: { initial: Note[] }) {
           <DialogHeader><DialogTitle>Delete this note?</DialogTitle></DialogHeader>
           <p className="text-sm text-neutral-600">This can’t be undone.</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDel(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDel(null)} size="sm">Cancel</Button>
             <Button variant="destructive" onClick={async () => {
               const d = del!; setDel(null);
               const r = await deleteNote(d.id);
               if (!r.ok) { toast.error(r.error ?? "Failed"); return; }
               setList((l) => l.filter((x) => x.id !== d.id));
               toast.success("Deleted");
-            }}>Delete</Button>
+            }} size="sm">Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

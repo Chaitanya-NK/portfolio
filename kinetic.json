@@ -1,0 +1,5 @@
+{
+  "registry": "https://kinetic-ui.chaitanya-nk.com/r",
+  "componentsDir": "src/components/kinetic",
+  "css": "src/app/globals.css"
+}

@@ -1,11 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Input } from "@/components/kinetic/input";
+import { Button } from "@/components/kinetic/button";
+import { Select } from "@/components/kinetic/select";
 import { SocialIcon } from "@/components/site/social-icon";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 
 export const PLATFORMS = [
   "LinkedIn", "GitHub", "X / Twitter", "Instagram", "Reddit", "YouTube", "Facebook",
@@ -25,8 +23,8 @@ export function StatsEditor({ name, initial }: { name: string; initial: Stat[] }
       <input type="hidden" name={name} value={JSON.stringify(rows)} />
       {rows.map((r, i) => (
         <div key={i} className="flex flex-col gap-2 rounded-lg border p-2 sm:flex-row sm:border-0 sm:p-0">
-          <Input className="sm:w-32" placeholder="Value (e.g. 5+)" value={r.value} onChange={(e) => set(i, "value", e.target.value)} aria-label="Stat value" />
-          <Input className="flex-1" placeholder="Label (e.g. Years of experience)" value={r.label} onChange={(e) => set(i, "label", e.target.value)} aria-label="Stat label" />
+          <Input wrapperClassName="sm:w-32" placeholder="Value (e.g. 5+)" value={r.value} onChange={(e) => set(i, "value", e.target.value)} aria-label="Stat value" />
+          <Input wrapperClassName="flex-1" placeholder="Label (e.g. Years of experience)" value={r.label} onChange={(e) => set(i, "label", e.target.value)} aria-label="Stat label" />
           <Button type="button" variant="ghost" size="sm" className="self-end sm:self-auto" onClick={() => setRows((r) => r.filter((_, j) => j !== i))}>Remove</Button>
         </div>
       ))}
@@ -46,17 +44,10 @@ export function SocialsEditor({ name, initial }: { name: string; initial: Social
       <input type="hidden" name={name} value={JSON.stringify(rows)} />
       {rows.map((r, i) => (
         <div key={i} className="flex flex-col gap-2 rounded-lg border p-2 sm:flex-row sm:border-0 sm:p-0">
-          <Select value={r.platform} onValueChange={(v) => v && set(i, "platform", String(v))}>
-            <SelectTrigger className="w-full sm:w-44" aria-label="Platform">
-              <SelectValue placeholder="Platform" />
-            </SelectTrigger>
-            <SelectContent>
-              {PLATFORMS.map((p) => (
-                <SelectItem key={p} value={p}><span className="flex items-center gap-2"><SocialIcon platform={p} className="h-4 w-4 shrink-0" />{p}</span></SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Input className="flex-1" placeholder={r.platform === "Email" ? "you@example.com" : "https://..."} value={r.url} onChange={(e) => set(i, "url", e.target.value)} aria-label="URL" />
+          <Select value={r.platform} onValueChange={(v) => v && set(i, "platform", String(v))}
+  options={[...PLATFORMS.map((p) => ({ value: p, label: <><span className="flex items-center gap-2"><SocialIcon platform={p} className="h-4 w-4 shrink-0" />{p}</span></> }))]} className="w-full sm:w-44" aria-label="Platform" placeholder="Platform"
+/>
+          <Input wrapperClassName="flex-1" placeholder={r.platform === "Email" ? "you@example.com" : "https://..."} value={r.url} onChange={(e) => set(i, "url", e.target.value)} aria-label="URL" />
           <Button type="button" variant="ghost" size="sm" className="self-end sm:self-auto" onClick={() => setRows((r) => r.filter((_, j) => j !== i))}>Remove</Button>
         </div>
       ))}

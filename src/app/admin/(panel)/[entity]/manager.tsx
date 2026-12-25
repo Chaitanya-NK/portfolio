@@ -10,16 +10,14 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Switch } from "@/components/kinetic/switch";
+import { Badge } from "@/components/kinetic/badge";
+import { Select } from "@/components/kinetic/select";
+import { Sheet, SheetContent, DialogHeader, DialogTitle, Dialog, DialogContent, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { format } from "date-fns";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { FileUpload } from "@/components/admin/file-upload";
 import { BulkTools } from "@/components/admin/bulk-tools";
 import { BulkSkills } from "@/components/admin/bulk-skills";
@@ -60,8 +58,8 @@ function MetricsEditor({ value, onChange }: { value: { value: string; label: str
     <div className="flex flex-col gap-2">
       {value.map((m, i) => (
         <div key={i} className="flex gap-2">
-          <Input className="w-28" placeholder="+40%" value={m.value} onChange={(e) => set(i, "value", e.target.value)} aria-label="Metric value" />
-          <Input className="flex-1" placeholder="Conversion lift" value={m.label} onChange={(e) => set(i, "label", e.target.value)} aria-label="Metric label" />
+          <Input wrapperClassName="w-28" placeholder="+40%" value={m.value} onChange={(e) => set(i, "value", e.target.value)} aria-label="Metric value" />
+          <Input wrapperClassName="flex-1" placeholder="Conversion lift" value={m.label} onChange={(e) => set(i, "label", e.target.value)} aria-label="Metric label" />
           <Button type="button" variant="ghost" size="sm" onClick={() => onChange(value.filter((_, j) => j !== i))}>Remove</Button>
         </div>
       ))}
@@ -178,12 +176,9 @@ function FieldInput({ f, v, set }: { f: Field; v: any; set: (x: any) => void }) 
       {f.type === "textarea" || f.type === "lines" ? (
         <Textarea rows={f.type === "lines" ? 4 : 3} value={v} onChange={(e) => set(e.target.value)} />
       ) : f.type === "select" ? (
-        <Select value={String(v)} onValueChange={(x) => x != null && set(String(x))}>
-          <SelectTrigger aria-label={f.label}><SelectValue placeholder="Select" /></SelectTrigger>
-          <SelectContent>
-            {f.options?.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <Select value={String(v)} onValueChange={(x) => x != null && set(String(x))}
+  options={[...(f.options ?? []).map((o) => ({ value: o, label: <>{o}</> }))]} aria-label={f.label} placeholder="Select"
+/>
       ) : f.type === "metrics" ? (
         <MetricsEditor value={v} onChange={set} />
       ) : (
@@ -209,10 +204,10 @@ function ItemSheet({ entity, cfg, item, siblings, accent, onClose, onSaved }: {
   const showPreview = canPreview && preview;
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent {...guardUpload} className={`overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-lg ${showPreview ? "data-[side=right]:lg:max-w-[min(1240px,96vw)]" : ""}`}>
-        <SheetHeader>
+      <SheetContent {...guardUpload} className={`w-full overflow-y-auto sm:max-w-lg ${showPreview ? "lg:max-w-[min(1240px,96vw)]" : ""}`}>
+        <DialogHeader>
           <div className="flex items-center justify-between gap-3 pr-8">
-            <SheetTitle>{item ? `Edit ${cfg.singular}` : `New ${cfg.singular}`}</SheetTitle>
+            <DialogTitle>{item ? `Edit ${cfg.singular}` : `New ${cfg.singular}`}</DialogTitle>
             {canPreview && (
               <label className="hidden items-center gap-2 text-sm lg:flex">
                 Live preview
@@ -220,7 +215,7 @@ function ItemSheet({ entity, cfg, item, siblings, accent, onClose, onSaved }: {
               </label>
             )}
           </div>
-        </SheetHeader>
+        </DialogHeader>
         <div className={showPreview ? "lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start lg:gap-2" : ""}>
         <form
           className="flex flex-col gap-4 p-4"
@@ -240,8 +235,8 @@ function ItemSheet({ entity, cfg, item, siblings, accent, onClose, onSaved }: {
             <FieldInput key={f.key} f={f} v={values[f.key]} set={(x) => setValues((s) => ({ ...s, [f.key]: x }))} />
           ))}
           <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={busy} size="sm">{busy ? "Saving…" : "Save"}</Button>
+            <Button type="button" variant="outline" onClick={onClose} size="sm">Cancel</Button>
           </div>
         </form>
         {showPreview && (
@@ -272,7 +267,7 @@ function SortableRow({ entity, cfg, item, onEdit, onDelete, onToggle }: {
         {sub && <div className="truncate text-sm text-neutral-500">{sub}</div>}
       </div>
       <div className="ml-auto flex items-center gap-2">
-        {!item.published && <Badge variant="secondary">Draft</Badge>}
+        {!item.published && <Badge variant="neutral">Draft</Badge>}
         <Switch checked={Boolean(item.published)} onCheckedChange={(c: boolean) => onToggle(c)} aria-label="Published" />
         <Button variant="outline" size="sm" onClick={onEdit}>Edit</Button>
         <Button variant="ghost" size="sm" onClick={onDelete}>Delete</Button>
@@ -311,7 +306,7 @@ export function ContentManager({ entity, cfg, initial, accent }: { entity: strin
         {entity === "tools" && <BulkTools existing={items.map((i) => i.name)} />}
         {entity === "skills" && <BulkSkills existing={items.map((i) => `${i.category}|${i.name}`)} />}
         {entity === "skills" && <BulkSkillIcons skills={items.map((i) => ({ id: i.id, name: i.name, category: i.category, icon_url: i.icon_url }))} />}
-        <Button onClick={() => setEditing({ item: null })}>+ Add {cfg.singular}</Button>
+        <Button onClick={() => setEditing({ item: null })} size="sm">+ Add {cfg.singular}</Button>
       </div>
       {items.length === 0 && (
         <p className="rounded-xl border border-dashed p-8 text-center text-sm text-neutral-500">
@@ -352,7 +347,7 @@ export function ContentManager({ entity, cfg, initial, accent }: { entity: strin
           <DialogHeader><DialogTitle>Delete this {cfg.singular}?</DialogTitle></DialogHeader>
           <p className="text-sm text-neutral-600">“{deleting?.[cfg.primary]}” will be removed permanently.</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDeleting(null)} size="sm">Cancel</Button>
             <Button
               variant="destructive"
               onClick={async () => {
@@ -362,8 +357,7 @@ export function ContentManager({ entity, cfg, initial, accent }: { entity: strin
                 if (!r.ok) return toast.error(r.error ?? "Failed");
                 setItems((l) => l.filter((x) => x.id !== d.id));
                 toast.success("Deleted");
-              }}
-            >
+              }} size="sm">
               Delete
             </Button>
           </DialogFooter>

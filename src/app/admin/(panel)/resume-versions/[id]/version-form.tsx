@@ -2,13 +2,12 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { Button } from "@/components/kinetic/button";
+import { Input, Textarea } from "@/components/kinetic/input";
+import { Switch } from "@/components/kinetic/switch";
+import { Card, CardHeader, CardTitle } from "@/components/kinetic/card";
+import { toast } from "@/components/kinetic/toast";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { roleKey } from "@/lib/roles";
 import { saveVersion } from "../actions";
 
@@ -96,14 +95,14 @@ export function VersionForm({ version, skills, experiences, projects }: {
         <Link href="/admin/resume-versions" className="text-sm text-indigo-600 underline">← All versions</Link>
         <div className="flex items-center gap-2">
           {id && url && <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-neutral-50">Preview</a>}
-          <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save version"}</Button>
+          <Button onClick={save} disabled={busy} size="sm">{busy ? "Saving…" : "Save version"}</Button>
         </div>
       </div>
 
       <div className="grid gap-6">
         <Card>
           <CardHeader><CardTitle>Basics</CardTitle></CardHeader>
-          <CardContent className="grid gap-4">
+          <div className="grid gap-4">
             <label className="flex flex-col gap-1 text-sm font-medium">Name (only you see this)
               <Input value={title} onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} placeholder="e.g. DevOps" />
             </label>
@@ -117,12 +116,12 @@ export function VersionForm({ version, skills, experiences, projects }: {
               Published (link works)
               <Switch checked={published} onCheckedChange={(c: boolean) => setPublished(c)} aria-label="Published" />
             </div>
-          </CardContent>
+          </div>
         </Card>
 
         <Card>
           <CardHeader><CardTitle>Headline and summary</CardTitle></CardHeader>
-          <CardContent className="grid gap-4">
+          <div className="grid gap-4">
             <label className="flex flex-col gap-1 text-sm font-medium">Headline (leave empty to use your profile’s)
               <Input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Release Engineer focused on CI/CD and cloud automation" />
             </label>
@@ -133,12 +132,12 @@ export function VersionForm({ version, skills, experiences, projects }: {
               Include achievements
               <Switch checked={showAch} onCheckedChange={(c: boolean) => setShowAch(c)} aria-label="Include achievements" />
             </div>
-          </CardContent>
+          </div>
         </Card>
 
         <Card>
           <CardHeader><CardTitle>Skills</CardTitle></CardHeader>
-          <CardContent className="grid gap-4">
+          <div className="grid gap-4">
             <p className="text-sm text-neutral-500">Everything starts selected. Click a skill to remove it from this version. {skillSel.length} of {allSkills.length} shown.</p>
             {groups.map(([cat, list]) => (
               <div key={cat} className="grid gap-2">
@@ -155,12 +154,12 @@ export function VersionForm({ version, skills, experiences, projects }: {
                 </div>
               </div>
             ))}
-          </CardContent>
+          </div>
         </Card>
 
         <Card>
           <CardHeader><CardTitle>Experience and highlights</CardTitle></CardHeader>
-          <CardContent className="grid gap-4">
+          <div className="grid gap-4">
             <p className="text-sm text-neutral-500">Choose the companies to include, then rewrite the highlights for a role if you want different bullets in this version.</p>
             {experiences.map((e) => {
               const on = expSel.includes(e.id);
@@ -187,19 +186,19 @@ export function VersionForm({ version, skills, experiences, projects }: {
                 </div>
               );
             })}
-          </CardContent>
+          </div>
         </Card>
 
         <Card>
           <CardHeader><CardTitle>Projects</CardTitle></CardHeader>
-          <CardContent className="grid gap-3">
+          <div className="grid gap-3">
             <p className="text-sm text-neutral-500">Up to 8, shown in this order. {projSel.length === 0 && "With none selected, your top four are used."}</p>
             {projSel.map((pid, i) => (
               <div key={pid} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
                 <input type="checkbox" className="h-4 w-4" checked onChange={() => setProjSel(projSel.filter((x) => x !== pid))} aria-label="Remove from this version" />
                 <span className="min-w-0 flex-1 truncate font-medium">{projById.get(pid)?.title}</span>
-                <Button type="button" variant="ghost" size="icon" disabled={i === 0} onClick={() => moveProj(i, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
-                <Button type="button" variant="ghost" size="icon" disabled={i === projSel.length - 1} onClick={() => moveProj(i, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={i === 0} onClick={() => moveProj(i, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={i === projSel.length - 1} onClick={() => moveProj(i, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
               </div>
             ))}
             {unselected.map((p) => (
@@ -208,7 +207,7 @@ export function VersionForm({ version, skills, experiences, projects }: {
                 {p.title}
               </label>
             ))}
-          </CardContent>
+          </div>
         </Card>
       </div>
     </div>

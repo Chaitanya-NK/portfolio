@@ -2,10 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/kinetic/button";
+import { Badge } from "@/components/kinetic/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/kinetic/dialog";
+import { toast } from "@/components/kinetic/toast";
 import { deletePost } from "./actions";
 
 type P = {
@@ -35,7 +35,7 @@ export function PostsList({ initial }: { initial: P[] }) {
                 {p.tags.length ? ` · ${p.tags.join(", ")}` : ""}
               </div>
             </div>
-            <Badge variant={p.status === "published" && !scheduled ? "default" : "secondary"}>
+            <Badge variant={p.status === "published" && !scheduled ? "solid" : "neutral"}>
               {scheduled ? "Scheduled" : p.status === "published" ? "Published" : "Draft"}
             </Badge>
             <Link href={`/admin/blog/${p.id}`} className="rounded-md border px-3 py-1.5 text-sm hover:bg-neutral-50">Edit</Link>
@@ -48,14 +48,14 @@ export function PostsList({ initial }: { initial: P[] }) {
           <DialogHeader><DialogTitle>Delete this post?</DialogTitle></DialogHeader>
           <p className="text-sm text-neutral-600">“{del?.title}” will be removed permanently.</p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDel(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDel(null)} size="sm">Cancel</Button>
             <Button variant="destructive" onClick={async () => {
               const d = del!; setDel(null);
               const r = await deletePost(d.id);
               if (!r.ok) return toast.error(r.error ?? "Failed");
               setPosts((l) => l.filter((x) => x.id !== d.id));
               toast.success("Deleted");
-            }}>Delete</Button>
+            }} size="sm">Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

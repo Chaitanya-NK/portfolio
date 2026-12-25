@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/kinetic/button";
+import { toast } from "@/components/kinetic/toast";
 import { uploadFiles } from "@/lib/upload-store";
 
 type Props = {
