@@ -212,3 +212,6 @@ section[id]{scroll-margin-top:4.5rem}
 .admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar-track { background: transparent; }
 .admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.14); border-radius: 9999px; }
 .admin-root aside nav[aria-label="Sidebar"]::-webkit-scrollbar-thumb:hover { background: rgb(255 255 255 / 0.28); }
+/* collapsed icon rail: no scrollbar, still scrollable */
+.admin-root aside[data-collapsed] nav[aria-label="Sidebar"] { scrollbar-width: none; }
+.admin-root aside[data-collapsed] nav[aria-label="Sidebar"]::-webkit-scrollbar { display: none; }

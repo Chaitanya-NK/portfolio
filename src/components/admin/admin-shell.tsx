@@ -13,11 +13,16 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Suspense fallback={<div className="h-96" />}>
       <AdminNav onNavigate={onNavigate} />
-      <div className="mt-auto flex flex-col gap-0.5 border-t border-white/10 pt-3">
-        <SidebarItem icon={<ExternalLink />} label="View live site" onClick={() => window.open("/", "_blank")} />
-        <SidebarItem icon={<LogOut />} label="Sign out" onClick={() => { void logout(); }} />
-      </div>
     </Suspense>
+  );
+}
+
+function Footer() {
+  return (
+    <div className="flex flex-col gap-0.5 border-t border-white/10 pt-2">
+      <SidebarItem icon={<ExternalLink />} label="View live site" onClick={() => window.open("/", "_blank")} />
+      <SidebarItem icon={<LogOut />} label="Sign out" onClick={() => { void logout(); }} />
+    </div>
   );
 }
 
@@ -59,7 +64,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-72 gap-0 overflow-hidden border-0 bg-[#14161A] p-0 text-white [&>button]:text-white/70 [&>button:hover]:bg-white/10 [&>button:hover]:text-white">
           <DialogTitle className="sr-only">Menu</DialogTitle>
-          <Sidebar className="dark h-full w-full border-0 bg-transparent" header={<Brand />}>
+          <Sidebar className="dark h-full w-full border-0 bg-transparent" header={<Brand />} footer={<Footer />}>
             <Nav onNavigate={() => setOpen(false)} />
           </Sidebar>
         </SheetContent>
@@ -70,6 +75,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         collapsed={collapsed}
         onCollapsedChange={toggle}
         header={<Brand collapsed={collapsed} />}
+        footer={<Footer />}
       >
         <Nav />
       </Sidebar>

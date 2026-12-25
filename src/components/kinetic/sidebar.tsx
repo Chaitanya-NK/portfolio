@@ -34,7 +34,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange, header, footer, 
         <nav aria-label="Sidebar" className="flex flex-1 flex-col gap-4 overflow-y-auto">
           {children}
         </nav>
-        {footer && !collapsed ? <div className="mt-2">{footer}</div> : null}
+        {footer ? <div className="mt-2">{footer}</div> : null}
         {onCollapsedChange ? (
           <button
             type="button"
