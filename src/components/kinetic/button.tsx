@@ -82,4 +82,3 @@ export const CloseButton = React.forwardRef<HTMLButtonElement, CloseButtonProps>
   </button>
 ));
 CloseButton.displayName = "CloseButton";
-

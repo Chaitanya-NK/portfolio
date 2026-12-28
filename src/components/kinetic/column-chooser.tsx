@@ -7,6 +7,7 @@ import { Button } from "./button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./dialog";
 import { TransferList, type TransferItem } from "./transfer-list";
 import type { ColumnPin, DataTableColumn, DataTableColumnApi, DataTableColumnState } from "./data-table";
+import { useLocale } from "./locale-provider";
 
 export type ColumnChooserColumn = {
   key: string;
@@ -51,7 +52,10 @@ export function readSavedColumns(storageKey: string): string[] | null {
  * order, then Apply. With a DataTable `api` it writes the table's column state (saved by the
  * table's `storageKey`); standalone it saves to localStorage itself.
  */
-export function ColumnChooser({ api, columns, value, onValueChange, storageKey, trigger, title = "Choose columns", description = "Pick the columns to show and drag them into order.", className }: ColumnChooserProps) {
+export function ColumnChooser({ api, columns, value, onValueChange, storageKey, trigger, title: titleProp, description: descriptionProp, className }: ColumnChooserProps) {
+  const { t } = useLocale();
+  const title = titleProp ?? t("chooseColumns");
+  const description = descriptionProp ?? t("chooseColumnsHint");
   const [open, setOpen] = React.useState(false);
 
   // Normalise both modes into: all columns + the current visible order.
@@ -78,7 +82,7 @@ export function ColumnChooser({ api, columns, value, onValueChange, storageKey, 
     value: c.key,
     label: c.label,
     text: c.label,
-    description: c.description ?? (c.pin ? `Pinned ${c.pin}` : undefined),
+    description: c.description ?? (c.pin ? t(c.pin === "left" ? "pinnedLeft" : "pinnedRight") : undefined),
     locked: c.required,
   }));
 
@@ -118,7 +122,7 @@ export function ColumnChooser({ api, columns, value, onValueChange, storageKey, 
         {trigger ?? (
           <Button variant="outline" size="sm" className={cn("gap-1.5", className)}>
             <ColumnsIcon size={14} aria-hidden />
-            Columns
+            {t("columns")}
             <span className="rounded-md bg-surface-overlay px-1.5 font-mono text-[10px] tabular-nums text-subtle">
               {current.length}/{all.length}
             </span>
@@ -130,9 +134,9 @@ export function ColumnChooser({ api, columns, value, onValueChange, storageKey, 
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <TransferList className="mt-2" items={items} value={safeDraft} onValueChange={setDraft} availableTitle="Hidden" chosenTitle="Shown" height={260} />
+        <TransferList className="mt-2" items={items} value={safeDraft} onValueChange={setDraft} availableTitle={t("hidden")} chosenTitle={t("shown")} height={260} />
         <DialogFooter className="mt-4 items-center">
-          <Button variant="ghost" size="sm" onClick={resetToDefault} className="sm:mr-auto">
+          <Button variant="ghost" size="sm" onClick={resetToDefault} className="sm:me-auto">
             Reset to default
           </Button>
           <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
@@ -146,4 +150,3 @@ export function ColumnChooser({ api, columns, value, onValueChange, storageKey, 
     </Dialog>
   );
 }
-
