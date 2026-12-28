@@ -22,6 +22,8 @@ export type PromptBoxProps = {
   /** Enable the attach button. Called with chosen files; return attachments to show. */
   onAttach?: (files: File[]) => PromptAttachment[] | Promise<PromptAttachment[]>;
   maxRows?: number;
+  /** Hard limit on characters typed. */
+  maxLength?: number;
   disabled?: boolean;
   className?: string;
 };
@@ -38,6 +40,7 @@ export function PromptBox({
   toolbar,
   onAttach,
   maxRows = 8,
+  maxLength,
   disabled,
   className,
 }: PromptBoxProps) {
@@ -134,6 +137,7 @@ export function PromptBox({
           disabled={disabled}
           placeholder={placeholder}
           aria-label="Message"
+          maxLength={maxLength}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -141,7 +145,7 @@ export function PromptBox({
               submit();
             }
           }}
-          className="resize-none bg-transparent px-2 pt-1.5 text-[15px] leading-[22px] text-foreground outline-none placeholder:text-subtle"
+          className="resize-none bg-transparent px-2 pt-1.5 text-base leading-[22px] sm:text-[length:var(--kn-chat-size,15px)] text-foreground outline-none placeholder:text-subtle"
         />
         <div className="flex items-center gap-1.5">
           {onAttach ? (

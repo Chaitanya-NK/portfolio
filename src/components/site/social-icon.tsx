@@ -1,45 +1,48 @@
-import {
-  FaLinkedinIn, FaGithub, FaXTwitter, FaInstagram, FaReddit, FaYoutube, FaFacebook,
-  FaMedium, FaDev, FaDribbble, FaBehance, FaStackOverflow, FaDiscord, FaTelegram,
-  FaWhatsapp, FaGlobe, FaEnvelope, FaLink,
-} from "react-icons/fa6";
+import { SocialIcon as KineticSocialIcon, detectNetwork, type SocialNetwork } from "@/components/kinetic/social-icons";
+import { BrandIcon } from "@kineticui/icons/iconify";
 
-const RULES: [RegExp, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>][] = [
-  [/linkedin/, FaLinkedinIn],
-  [/github/, FaGithub],
-  [/twitter|x\.com|^x$|^x\b/, FaXTwitter],
-  [/instagram/, FaInstagram],
-  [/reddit/, FaReddit],
-  [/youtube|youtu\.be/, FaYoutube],
-  [/facebook|fb\.com/, FaFacebook],
-  [/medium/, FaMedium],
-  [/dev\.to|^dev$/, FaDev],
-  [/dribbble/, FaDribbble],
-  [/behance/, FaBehance],
-  [/stack ?overflow/, FaStackOverflow],
-  [/discord/, FaDiscord],
-  [/telegram|t\.me/, FaTelegram],
-  [/whatsapp|wa\.me/, FaWhatsapp],
-  [/email|mail/, FaEnvelope],
-  [/website|portfolio|blog/, FaGlobe],
+/** Networks Kinetic ships as bundled marks (no network request). */
+const KNOWN: [RegExp, SocialNetwork][] = [
+  [/linkedin/, "linkedin"],
+  [/github/, "github"],
+  [/twitter|x\.com|^x$|^x\b/, "x"],
+  [/instagram/, "instagram"],
+  [/youtube|youtu\.be/, "youtube"],
+  [/dribbble/, "dribbble"],
+  [/whatsapp|wa\.me/, "whatsapp"],
+  [/telegram|t\.me/, "telegram"],
+  [/email|mail/, "mail"],
+  [/website|portfolio|blog/, "globe"],
+];
+/** Other brands: drawn from Kinetic's brand catalogue (Simple Icons) on demand. */
+const BRANDS: [RegExp, string][] = [
+  [/reddit/, "reddit"],
+  [/facebook|fb\.com/, "facebook"],
+  [/medium/, "medium"],
+  [/dev\.to|^dev$/, "devdotto"],
+  [/behance/, "behance"],
+  [/stack ?overflow/, "stackoverflow"],
+  [/discord/, "discord"],
 ];
 
-function pick(platform: string, url?: string) {
-  const p = platform.toLowerCase();
-  for (const [re, Icon] of RULES) if (re.test(p)) return Icon;
+function pick(platform: string, url?: string): { network: SocialNetwork } | { brand: string } {
+  const probes = [platform.toLowerCase()];
   if (url) {
-    try {
-      const host = new URL(url).hostname.toLowerCase();
-      for (const [re, Icon] of RULES) if (re.test(host)) return Icon;
-    } catch {}
-    if (url.startsWith("mailto:")) return FaEnvelope;
+    try { probes.push(new URL(url).hostname.toLowerCase()); } catch {}
+    if (url.startsWith("mailto:")) return { network: "mail" };
   }
-  return FaLink;
+  for (const p of probes) {
+    for (const [re, network] of KNOWN) if (re.test(p)) return { network };
+    for (const [re, brand] of BRANDS) if (re.test(p)) return { brand };
+  }
+  if (url) { const n = detectNetwork(url); if (n !== "globe") return { network: n }; }
+  return { network: "globe" };
 }
 
 export function SocialIcon({ platform, url, className = "h-4 w-4" }: { platform: string; url?: string; className?: string }) {
-  const Icon = pick(platform, url);
-  return <Icon className={className} aria-hidden />;
+  const hit = pick(platform, url);
+  if ("brand" in hit) return <BrandIcon name={hit.brand} className={className} aria-hidden />;
+  return <KineticSocialIcon network={hit.network} size={16} className={className} />;
 }
 
 export function SocialLinks({ socials }: { socials: Record<string, any>[] }) {

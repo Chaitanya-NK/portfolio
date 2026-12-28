@@ -2,13 +2,13 @@
 import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { useActionState, useEffect, useState } from "react";
 import { format } from "date-fns";
-import { HexColorPicker } from "react-colorful";
 import { saveSettings, type SettingsState } from "./actions";
 import { Button } from "@/components/kinetic/button";
 import { Input, Textarea } from "@/components/kinetic/input";
 import { Switch } from "@/components/kinetic/switch";
 import { Card, CardHeader, CardTitle } from "@/components/kinetic/card";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/kinetic/popover";
+import { ColorInput } from "@/components/kinetic/color-input";
+import { UnsavedBar } from "@/components/admin/unsaved-bar";
 import { Select } from "@/components/kinetic/select";
 import { FileUpload } from "@/components/admin/file-upload";
 import { DatePicker, DateTimePicker } from "@/components/admin/date-picker";
@@ -31,24 +31,34 @@ const L = ({ t, children }: { t: string; children: React.ReactNode }) => (
 
 export function SettingsForm({ theme, aiReady }: { theme: Record<string, any>; aiReady: boolean }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, null);
-  const [accent, setAccent] = useState<string>(theme.accent || DEFAULT_ACCENT);
-  const [resumeMode, setResumeMode] = useState<string>(theme.resume_mode || "upload");
+  const [accent, rawAccent] = useState<string>(theme.accent || DEFAULT_ACCENT);
+  const [resumeMode, rawResumeMode] = useState<string>(theme.resume_mode || "upload");
   const ann = theme.announcement ?? {};
-  const [annOn, setAnnOn] = useState<boolean>(Boolean(ann.enabled));
+  const [annOn, rawAnnOn] = useState<boolean>(Boolean(ann.enabled));
   const [annText, setAnnText] = useState<string>(ann.text ?? "");
   const [annLabel, setAnnLabel] = useState<string>(ann.link_label ?? "");
   const [annUrl, setAnnUrl] = useState<string>(ann.link_url ?? "");
-  const [annStart, setAnnStart] = useState("");
-  const [annEnd, setAnnEnd] = useState("");
-  const [availUntil, setAvailUntil] = useState("");
-  const [maint, setMaint] = useState<boolean>(Boolean(theme.maintenance));
-  const [ask, setAsk] = useState<boolean>(Boolean(theme.assistant_enabled));
+  const [annStart, rawAnnStart] = useState("");
+  const [annEnd, rawAnnEnd] = useState("");
+  const [availUntil, rawAvailUntil] = useState("");
+  const [maint, rawMaint] = useState<boolean>(Boolean(theme.maintenance));
+  const [ask, rawAsk] = useState<boolean>(Boolean(theme.assistant_enabled));
+  const [dirty, setDirty] = useState(false);
+  const setAccent: typeof rawAccent = (v) => { setDirty(true); rawAccent(v); };
+  const setResumeMode: typeof rawResumeMode = (v) => { setDirty(true); rawResumeMode(v); };
+  const setAnnOn: typeof rawAnnOn = (v) => { setDirty(true); rawAnnOn(v); };
+  const setAnnStart: typeof rawAnnStart = (v) => { setDirty(true); rawAnnStart(v); };
+  const setAnnEnd: typeof rawAnnEnd = (v) => { setDirty(true); rawAnnEnd(v); };
+  const setAvailUntil: typeof rawAvailUntil = (v) => { setDirty(true); rawAvailUntil(v); };
+  const setMaint: typeof rawMaint = (v) => { setDirty(true); rawMaint(v); };
+  const setAsk: typeof rawAsk = (v) => { setDirty(true); rawAsk(v); };
+  useEffect(() => { if (state?.ok) setDirty(false); }, [state]);
 
   // dates are shown in the browser's own time zone, so fill them after mount
   useEffect(() => {
-    if (ann.start) setAnnStart(format(new Date(ann.start), "yyyy-MM-dd'T'HH:mm"));
-    if (ann.end) setAnnEnd(format(new Date(ann.end), "yyyy-MM-dd'T'HH:mm"));
-    if (theme.availability_until) setAvailUntil(format(new Date(theme.availability_until), "yyyy-MM-dd"));
+    if (ann.start) rawAnnStart(format(new Date(ann.start), "yyyy-MM-dd'T'HH:mm"));
+    if (ann.end) rawAnnEnd(format(new Date(ann.end), "yyyy-MM-dd'T'HH:mm"));
+    if (theme.availability_until) rawAvailUntil(format(new Date(theme.availability_until), "yyyy-MM-dd"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -56,7 +66,7 @@ export function SettingsForm({ theme, aiReady }: { theme: Record<string, any>; a
   const low = valid && contrastOnDark(accent) < 4.5;
 
   return (
-    <form action={action} className="flex max-w-3xl flex-col gap-6">
+    <form action={action} onChange={() => setDirty(true)} onInput={() => setDirty(true)} className="flex max-w-3xl flex-col gap-6">
       <Card>
         <CardHeader><CardTitle>Brand</CardTitle></CardHeader>
         <div className="grid gap-5">
@@ -131,13 +141,7 @@ export function SettingsForm({ theme, aiReady }: { theme: Record<string, any>; a
         <div className="grid gap-4">
           <input type="hidden" name="accent" value={accent} />
           <div className="flex flex-wrap items-center gap-3">
-            <Popover>
-              <PopoverTrigger className="flex h-10 items-center gap-2 rounded-md border px-3 text-sm" aria-label="Pick color">
-                <span className="h-5 w-5 rounded-full border" style={{ background: valid ? accent : "#000" }} />Pick color
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-3"><HexColorPicker color={valid ? accent : DEFAULT_ACCENT} onChange={setAccent} /></PopoverContent>
-            </Popover>
-            <Input wrapperClassName="w-32" className="font-mono" value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Hex color" />
+            <ColorInput value={accent} onValueChange={setAccent} swatches={PRESETS} className="w-44" aria-label="Accent colour" />
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((c) => (
                 <button key={c} type="button" aria-label={`Use ${c}`} onClick={() => setAccent(c)} className="h-8 w-8 rounded-full border" style={{ background: c }} />
@@ -198,6 +202,7 @@ export function SettingsForm({ theme, aiReady }: { theme: Record<string, any>; a
         <Button type="submit" disabled={pending || !valid} size="sm">{pending ? "Saving…" : "Save settings"}</Button>
         {state && <span className={`text-sm ${state.ok ? "text-green-600" : "text-red-600"}`}>{state.message}</span>}
       </div>
+      <UnsavedBar show={dirty} pending={pending} disabled={!valid} onDiscard={() => window.location.reload()} />
     </form>
   );
 }

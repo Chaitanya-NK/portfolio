@@ -79,13 +79,15 @@ export type ChatMessageProps = {
   before?: React.ReactNode;
   /** Blocks after the answer, e.g. <Sources />. */
   after?: React.ReactNode;
+  /** Text copied by the Copy button when `content` is not a plain string. */
+  copyText?: string;
   onRetry?: () => void;
   onFeedback?: (good: boolean) => void;
   className?: string;
 };
 
 /** One turn in a conversation: user bubble or assistant answer with actions. */
-export function ChatMessage({ role, content, avatar, name, streaming, before, after, onRetry, onFeedback, className }: ChatMessageProps) {
+export function ChatMessage({ role, content, avatar, name, streaming, before, after, copyText, onRetry, onFeedback, className }: ChatMessageProps) {
   const [copied, setCopied] = React.useState(false);
   const [vote, setVote] = React.useState<boolean | null>(null);
   const body = typeof content === "string" ? <SimpleMarkdown>{content}</SimpleMarkdown> : content;
@@ -93,7 +95,7 @@ export function ChatMessage({ role, content, avatar, name, streaming, before, af
   if (role === "user")
     return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("flex justify-end", className)}>
-        <div className="max-w-[80%] rounded-[20px] rounded-ee-md bg-surface-overlay px-4 py-2.5 text-[15px] leading-relaxed text-foreground">{body}</div>
+        <div className="max-w-[80%] rounded-[20px] rounded-ee-md bg-surface-overlay px-4 py-2.5 text-[length:var(--kn-chat-size,15px)] leading-relaxed text-foreground">{body}</div>
       </motion.div>
     );
 
@@ -111,7 +113,7 @@ export function ChatMessage({ role, content, avatar, name, streaming, before, af
       <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
         {name ? <span className="text-xs font-medium text-subtle">{name}</span> : null}
         {before}
-        <div className="text-[15px] leading-relaxed text-muted [&_p]:text-foreground/90">
+        <div className="text-[length:var(--kn-chat-size,15px)] leading-relaxed text-muted [&_p]:text-foreground/90">
           {body}
           {streaming ? <span className="ms-0.5 inline-block h-4 w-2 translate-y-0.5 rounded-[2px] bg-accent animate-kn-caret" aria-hidden /> : null}
         </div>
@@ -122,7 +124,8 @@ export function ChatMessage({ role, content, avatar, name, streaming, before, af
               type="button"
               aria-label="Copy"
               onClick={() => {
-                if (typeof content === "string") void navigator.clipboard?.writeText(content);
+                const t = copyText ?? (typeof content === "string" ? content : "");
+                if (t) void navigator.clipboard?.writeText(t);
                 setCopied(true);
                 window.setTimeout(() => setCopied(false), 1500);
               }}
