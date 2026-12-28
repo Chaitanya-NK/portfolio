@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -15,8 +16,7 @@ async function Loader() {
 export default function Page() {
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">Analytics</h1>
-      <p className="mb-6 text-sm text-neutral-600">Cookie-free and private. Visitors are anonymous daily hashes, bots are ignored, and the admin is never counted.</p>
+      <AdminHeader title="Analytics" description="Cookie-free and private. Visitors are anonymous daily hashes, bots are ignored, and the admin is never counted." />
       <Suspense fallback={<p>Loading…</p>}><Loader /></Suspense>
     </div>
   );

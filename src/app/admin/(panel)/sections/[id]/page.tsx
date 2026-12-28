@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { AdminHeader } from "@/components/admin/admin-header";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -14,9 +14,7 @@ async function Loader({ params }: { params: Promise<{ id: string }> }) {
   const { data: items } = await supabase.from("section_items").select("id,data,published").eq("section_id", id).order("sort_order");
   return (
     <div>
-      <Link href="/admin/sections" className="text-sm text-indigo-600 underline">← Section builder</Link>
-      <h1 className="mb-1 mt-2 text-2xl font-semibold">{section.title}</h1>
-      <p className="mb-6 text-sm text-neutral-600">Items shown inside this custom section.</p>
+      <AdminHeader title={section.title} description="Items shown inside this custom section." crumbs={[{ label: "Section builder", href: "/admin/sections" }]} />
       <ItemsManager sid={id} initial={items ?? []} />
     </div>
   );

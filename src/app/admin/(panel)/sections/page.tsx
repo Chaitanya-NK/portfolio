@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -14,10 +15,7 @@ async function Loader() {
 export default function SectionsPage() {
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">Section builder</h1>
-      <p className="mb-6 text-sm text-neutral-600">
-        Drag to reorder, toggle visibility, rename, or add custom sections. The public page follows this order.
-      </p>
+      <AdminHeader title="Section builder" description="Drag to reorder, toggle visibility, rename, or add custom sections. The public page follows this order." />
       <Suspense fallback={<p>Loading…</p>}><Loader /></Suspense>
     </div>
   );

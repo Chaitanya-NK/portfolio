@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/site/brand-mark";
 import { useState } from "react";
 import { FolderOpen, X } from "lucide-react";
 import type { SkillUse } from "@/lib/site/skills";
@@ -22,12 +23,7 @@ function Bar({ n }: { n: number }) {
 function Mark({ s }: { s: Skill }) {
   return (
     <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded border border-black/5 bg-white">
-      {s.icon ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.icon} alt="" loading="lazy" className="h-full w-full object-contain p-0.5" />
-      ) : (
-        <span className="text-[0.6875rem] font-semibold text-neutral-500">{s.name.slice(0, 1)}</span>
-      )}
+      <BrandMark name={s.name} src={s.icon} size={16} letterClass="text-[0.6875rem] font-semibold text-neutral-500" />
     </span>
   );
 }

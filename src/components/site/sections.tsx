@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/site/brand-mark";
 import { ProjectFilter } from "./project-filter";
 import { format } from "date-fns";
 import type { Row, SiteData } from "@/lib/site/data";
@@ -146,12 +147,7 @@ export function Tools({ items }: { items: Row[] }) {
       {items.map((t) => (
         <li key={t.id} title={t.category ?? undefined} className={`flex items-center gap-2.5 rounded-md border ${ln} px-3 py-2 transition duration-200 hover:border-[color:var(--line2)] motion-safe:hover:-translate-y-0.5`}>
           <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded border border-black/5 bg-white">
-            {t.icon_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.icon_url} alt="" className="h-full w-full object-contain p-1" />
-            ) : (
-              <span className="text-xs font-semibold text-neutral-500">{String(t.name).slice(0, 1)}</span>
-            )}
+            <BrandMark name={t.name} src={t.icon_url} size={18} letterClass="text-xs font-semibold text-neutral-500" />
           </span>
           <span className="min-w-0 break-words text-sm leading-tight">{t.name}</span>
         </li>

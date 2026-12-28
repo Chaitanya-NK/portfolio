@@ -198,12 +198,16 @@ function ItemSheet({ entity, cfg, item, siblings, accent, onClose, onSaved }: {
   entity: string; cfg: EntityConfig; item: Row | null; siblings: Row[]; accent: string; onClose: () => void; onSaved: (r: Row) => void;
 }) {
   const [values, setValues] = useState<Values>(() => initValues(cfg, item));
+  const [initial] = useState(() => JSON.stringify(initValues(cfg, item)));
+  const dirty = JSON.stringify(values) !== initial;
+  const [confirmClose, setConfirmClose] = useState(false);
+  const requestClose = () => (dirty ? setConfirmClose(true) : onClose());
   const [busy, setBusy] = useState(false);
   const canPreview = PREVIEWABLE.has(entity);
   const [preview, setPreview] = useState(true);
   const showPreview = canPreview && preview;
   return (
-    <Sheet open onOpenChange={(o) => !o && onClose()}>
+    <Sheet open onOpenChange={(o) => !o && requestClose()}>
       <SheetContent {...guardUpload} className={`w-full overflow-y-auto sm:max-w-lg ${showPreview ? "lg:max-w-[min(1240px,96vw)]" : ""}`}>
         <DialogHeader>
           <div className="flex items-center justify-between gap-3 pr-8">
@@ -236,7 +240,8 @@ function ItemSheet({ entity, cfg, item, siblings, accent, onClose, onSaved }: {
           ))}
           <div className="flex gap-2 pt-2">
             <Button type="submit" disabled={busy} size="sm">{busy ? "Saving…" : "Save"}</Button>
-            <Button type="button" variant="outline" onClick={onClose} size="sm">Cancel</Button>
+            <Button type="button" variant="outline" onClick={requestClose} size="sm">Cancel</Button>
+            {dirty && <span className="ml-auto self-center text-xs text-muted">Unsaved changes</span>}
           </div>
         </form>
         {showPreview && (
@@ -246,6 +251,16 @@ function ItemSheet({ entity, cfg, item, siblings, accent, onClose, onSaved }: {
         )}
         </div>
       </SheetContent>
+      <Dialog open={confirmClose} onOpenChange={setConfirmClose}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Discard your changes?</DialogTitle></DialogHeader>
+          <p className="px-4 text-sm text-muted">What you changed in this {cfg.singular} hasn’t been saved.</p>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setConfirmClose(false)}>Keep editing</Button>
+            <Button variant="destructive" size="sm" onClick={onClose}>Discard</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Sheet>
   );
 }

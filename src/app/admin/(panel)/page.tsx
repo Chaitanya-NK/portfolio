@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -93,7 +94,7 @@ async function Stats() {
 export default function Dashboard() {
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Dashboard</h1>
+      <AdminHeader title="Dashboard" />
       <Suspense fallback={<p>Loading…</p>}><Stats /></Suspense>
     </div>
   );

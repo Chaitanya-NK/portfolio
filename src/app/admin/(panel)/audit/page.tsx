@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +14,7 @@ async function Loader() {
 export default function Page() {
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">Audit log</h1>
-      <p className="mb-6 text-sm text-neutral-600">Everything changed in the admin, plus sign-ins and failed sign-in attempts. Latest 300 entries.</p>
+      <AdminHeader title="Audit log" description="Everything changed in the admin, plus sign-ins and failed sign-in attempts. Latest 300 entries." />
       <Suspense fallback={<p>Loading…</p>}><Loader /></Suspense>
     </div>
   );

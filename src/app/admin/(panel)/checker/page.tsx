@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +14,7 @@ async function Loader() {
 export default function Page() {
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">Content checker</h1>
-      <p className="mb-6 text-sm text-neutral-600">Finds missing details, SEO problems and weak spots across your whole site.</p>
+      <AdminHeader title="Content checker" description="Finds missing details, SEO problems and weak spots across your whole site." />
       <Suspense fallback={<p>Loading…</p>}><Loader /></Suspense>
     </div>
   );
