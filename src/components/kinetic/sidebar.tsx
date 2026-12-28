@@ -24,7 +24,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange, header, footer, 
       <aside
         data-collapsed={collapsed || undefined}
         className={cn(
-          "flex h-full flex-col gap-2 border-r border-border bg-surface p-3 transition-[width] duration-300 ease-kn-out",
+          "flex h-full flex-col gap-2 border-e border-border bg-surface p-3 transition-[width] duration-300 ease-kn-out",
           collapsed ? "w-[68px]" : "w-64",
           className,
         )}
@@ -76,7 +76,7 @@ export type SidebarItemProps = {
 export function SidebarItem({ icon, label, href, active, badge, onClick, as: Link = "a" }: SidebarItemProps) {
   const { collapsed } = React.useContext(SidebarContext);
   const className = cn(
-    "group relative flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm transition-colors [&_svg]:size-[18px] [&_svg]:shrink-0",
+    "group relative flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-start text-sm transition-colors [&_svg]:size-[18px] [&_svg]:shrink-0",
     active ? "bg-surface-overlay font-medium text-foreground [&_svg]:text-accent" : "text-muted hover:bg-surface-raised hover:text-foreground",
     collapsed && "justify-center px-0",
   );
@@ -86,7 +86,7 @@ export function SidebarItem({ icon, label, href, active, badge, onClick, as: Lin
       {collapsed ? null : <span className="flex-1 truncate">{label}</span>}
       {!collapsed && badge !== undefined ? <span className="rounded-full bg-surface-overlay px-2 py-0.5 text-[11px] text-muted">{badge}</span> : null}
       {collapsed ? (
-        <span className="pointer-events-none absolute left-full z-50 ml-3 hidden whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-background group-hover:block group-focus-visible:block">
+        <span className="pointer-events-none absolute inset-s-full z-50 ms-3 hidden whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-background group-hover:block group-focus-visible:block">
           {label}
         </span>
       ) : null}
@@ -102,4 +102,3 @@ export function SidebarItem({ icon, label, href, active, badge, onClick, as: Lin
     </button>
   );
 }
-

@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@kineticui/core";
 import { AlertIcon, CheckIcon, InfoIcon, XIcon } from "@kineticui/icons";
+import { useLocale } from "./locale-provider";
 
 export type ToastTone = "default" | "success" | "error" | "warning" | "info" | "loading";
 
@@ -149,6 +150,7 @@ export type ToasterProps = {
 
 /** Renders stacked toasts. Hover to expand the stack and pause timers; swipe to dismiss. */
 export function Toaster({ position = "bottom-right", visible = 3, showProgress = true }: ToasterProps) {
+  const { t: tr } = useLocale();
   const [list, setList] = React.useState<ToastItem[]>(items);
   const [expanded, setExpanded] = React.useState(false);
   React.useEffect(() => {
@@ -164,7 +166,7 @@ export function Toaster({ position = "bottom-right", visible = 3, showProgress =
 
   return (
     <section
-      aria-label="Notifications"
+      aria-label={tr("notifications")}
       aria-live="polite"
       onMouseEnter={() => {
         setExpanded(true);
@@ -238,7 +240,7 @@ export function Toaster({ position = "bottom-right", visible = 3, showProgress =
                     {t.action.label}
                   </button>
                 ) : (
-                  <button type="button" aria-label="Dismiss" onClick={() => dismissToast(t.id)} className="text-subtle hover:text-foreground">
+                  <button type="button" aria-label={tr("dismiss")} onClick={() => dismissToast(t.id)} className="text-subtle hover:text-foreground">
                     <XIcon size={14} />
                   </button>
                 )}
@@ -258,4 +260,3 @@ export function Toaster({ position = "bottom-right", visible = 3, showProgress =
     </section>
   );
 }
-

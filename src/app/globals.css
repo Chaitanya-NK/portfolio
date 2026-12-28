@@ -218,3 +218,24 @@ section[id]{scroll-margin-top:4.5rem}
 /* collapsed icon rail: no scrollbar, still scrollable */
 .admin-root aside[data-collapsed] nav[aria-label="Sidebar"] { scrollbar-width: none; }
 .admin-root aside[data-collapsed] nav[aria-label="Sidebar"]::-webkit-scrollbar { display: none; }
+
+/* Kinetic components used inside the public site follow the site's own tokens. */
+.kn-on-site {
+  --kn-background: var(--bg);
+  --kn-surface: var(--surface);
+  --kn-surface-raised: var(--surface2);
+  --kn-surface-overlay: var(--surface2);
+  --kn-border: var(--line);
+  --kn-border-strong: var(--line2);
+  --kn-foreground: var(--fg);
+  --kn-muted: var(--muted);
+  --kn-subtle: var(--faint);
+  --kn-accent: var(--accent);
+  --kn-accent-foreground: var(--on-accent);
+  --kn-accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --kn-accent-soft-foreground: var(--accent-ink);
+  --kn-ring: color-mix(in srgb, var(--accent) 35%, transparent);
+  --kn-code-bg: var(--surface2);
+  --kn-code-foreground: var(--fg);
+  --kn-shadow: 0 16px 32px rgb(0 0 0 / 0.12);
+}

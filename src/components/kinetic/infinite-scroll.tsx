@@ -117,4 +117,3 @@ export function InfiniteScrollLoader({ label = "Loading more" }: { label?: strin
     </span>
   );
 }
-

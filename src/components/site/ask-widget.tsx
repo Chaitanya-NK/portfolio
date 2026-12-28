@@ -1,6 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Plus, Send, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Plus, Sparkles, X } from "lucide-react";
+import { Conversation } from "@/components/kinetic/conversation";
+import { ChatMessage, useStreamedText } from "@/components/kinetic/chat-message";
+import { PromptBox } from "@/components/kinetic/prompt-box";
+import { DotsLoader } from "@/components/kinetic/spinner";
 import { askAbout } from "@/app/(site)/ask/actions";
 
 type Msg = { role: "user" | "model"; text: string; fresh?: boolean };
@@ -55,31 +59,27 @@ function Answer({ text }: { text: string }) {
   );
 }
 
-function Typed({ text, animate, onTick }: { text: string; animate: boolean; onTick: () => void }) {
-  const [n, setN] = useState(animate ? 0 : text.length);
+const Avatar = (
+  <span className="flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground">
+    <Sparkles className="size-3" />
+  </span>
+);
 
-  useEffect(() => {
-    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(text.length); return; }
-    const step = Math.max(3, Math.ceil(text.length / 110));
-    let pos = 0;
-    const t = setInterval(() => {
-      pos = Math.min(text.length, pos + step);
-      setN(pos);
-      if (pos >= text.length) clearInterval(t);
-    }, 20);
-    return () => clearInterval(t);
-  }, [text, animate]);
-
-  useEffect(() => { onTick(); }, [n, onTick]);
-
+/** One assistant answer. A fresh reply is revealed progressively, like a streamed response. */
+function Reply({ text, fresh }: { text: string; fresh: boolean }) {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => { setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  const { text: shown, done } = useStreamedText(text, { speed: 45, enabled: fresh && !reduced });
   return (
-    <>
-      <span className="sr-only">{text}</span>
-      <div aria-hidden>
-        <Answer text={text.slice(0, n)} />
-        {n < text.length && <span className="ask-caret" />}
-      </div>
-    </>
+    <ChatMessage
+      role="assistant" name="Assistant" avatar={Avatar} streaming={!done} copyText={text}
+      content={
+        <>
+          <span className="sr-only">{text}</span>
+          <div aria-hidden={!done}><Answer text={shown} /></div>
+        </>
+      }
+    />
   );
 }
 
@@ -92,14 +92,11 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState<number | null>(null);
   const [mac, setMac] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
 
-  const scrollEnd = useCallback(() => { end.current?.scrollIntoView({ block: "end" }); }, []);
+  const focusField = useCallback(() => { panel.current?.querySelector<HTMLTextAreaElement>("textarea")?.focus(); }, []);
   const close = useCallback(() => { setOpen(false); opener.current?.focus(); }, []);
 
   useEffect(() => { setMac(/Mac/i.test(navigator.userAgent)); }, []);
@@ -127,12 +124,10 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
     try { sessionStorage.setItem(KEY, JSON.stringify(msgs.map(({ role, text }) => ({ role, text })))); } catch {}
   }, [msgs]);
 
-  useEffect(() => { scrollEnd(); }, [msgs, busy, open, scrollEnd]);
-
   // while open: Escape, initial focus, phone keyboard handling and scroll lock
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => field.current?.focus(), 80);
+    const t = setTimeout(focusField, 80);
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", key);
 
@@ -158,12 +153,12 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
       vv?.removeEventListener("scroll", apply);
       document.body.style.overflow = prev;
     };
-  }, [open, close]);
+  }, [open, close, focusField]);
 
   // keep Tab inside the dialog
   function trap(e: React.KeyboardEvent) {
     if (e.key !== "Tab") return;
-    const els = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled])') ?? []);
+    const els = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], textarea:not([disabled])') ?? []);
     if (!els.length) return;
     const first = els[0], last = els[els.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -182,10 +177,7 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
     else { setMsgs((m) => m.slice(0, -1)); setInput(q); setError(r.error); }
   }
 
-  const reset = () => { setMsgs([]); setError(""); setInput(""); field.current?.focus(); };
-  const copy = async (text: string, i: number) => {
-    try { await navigator.clipboard.writeText(text); setCopied(i); setTimeout(() => setCopied(null), 1500); } catch {}
-  };
+  const reset = () => { setMsgs([]); setError(""); setInput(""); focusField(); };
 
   const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.text));
   const more = SUGGEST.filter((s) => !asked.has(s));
@@ -208,7 +200,7 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
           <div className="fixed inset-0 z-[59] bg-black/50 sm:bg-transparent" onClick={close} aria-hidden />
           <section
             ref={panel} role="dialog" aria-modal="true" aria-labelledby="ask-title" onKeyDown={trap}
-            className="ask-pop fixed inset-x-0 bottom-[var(--kb,0px)] z-[60] flex max-h-[calc(var(--ph,100dvh)*0.88)] flex-col overflow-hidden rounded-t-2xl border border-[color:var(--line)] bg-[color:var(--surface)] text-[color:var(--fg)] shadow-2xl sm:inset-x-auto sm:bottom-[calc(max(1rem,env(safe-area-inset-bottom))+6.75rem)] sm:right-4 sm:max-h-[min(34rem,calc(100dvh-9rem))] sm:w-[22rem] sm:rounded-xl print:hidden"
+            className="ask-pop kn-on-site [--kn-chat-size:0.8125rem] fixed inset-x-0 bottom-[var(--kb,0px)] z-[60] flex max-h-[calc(var(--ph,100dvh)*0.88)] flex-col overflow-hidden rounded-t-2xl border border-[color:var(--line)] bg-[color:var(--surface)] text-[color:var(--fg)] shadow-2xl sm:inset-x-auto sm:bottom-[calc(max(1rem,env(safe-area-inset-bottom))+6.75rem)] sm:right-4 sm:max-h-[min(34rem,calc(100dvh-9rem))] sm:w-[22rem] sm:rounded-xl print:hidden"
           >
             <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[color:var(--line2)] sm:hidden" aria-hidden />
 
@@ -234,7 +226,7 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
               Answers are based on this portfolio’s content
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
+            <Conversation aria-label="Conversation" contentClassName="gap-4 px-4 py-4">
               {msgs.length === 0 && (
                 <div>
                   <p className="text-[0.9375rem] font-semibold">How can I help?</p>
@@ -252,41 +244,21 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
                   </ul>
                 </div>
               )}
-
-              <div className="flex flex-col gap-4">
-                {msgs.map((m, i) =>
-                  m.role === "user" ? (
-                    <div key={i} className="max-w-[88%] self-end whitespace-pre-wrap break-words rounded-lg bg-[color:var(--fg)] px-3 py-2 text-[0.8125rem] leading-relaxed text-[color:var(--bg)]">{m.text}</div>
-                  ) : (
-                    <div key={i} className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-[color:var(--muted)]">
-                        <Sparkles className="h-3 w-3 text-[color:var(--accent-ink)]" />Assistant
-                      </div>
-                      <div className="break-words text-[0.8125rem] leading-relaxed">
-                        <Typed text={m.text} animate={Boolean(m.fresh) && i === lastIdx} onTick={scrollEnd} />
-                      </div>
-                      <button type="button" onClick={() => copy(m.text, i)}
-                        className="inline-flex min-h-8 w-fit items-center gap-1 rounded-md pr-2 text-[11px] text-[color:var(--faint)] hover:text-[color:var(--fg)]">
-                        {copied === i ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                        {copied === i ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                  )
-                )}
-                {busy && (
-                  <div className="flex flex-col gap-1" role="status" aria-label="The assistant is typing">
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[color:var(--muted)]">
-                      <Sparkles className="h-3 w-3 text-[color:var(--accent-ink)]" />Assistant
-                    </div>
-                    <div className="ask-dots text-[color:var(--muted)]"><i /><i /><i /></div>
-                  </div>
-                )}
-                {error && (
-                  <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">{error}</p>
-                )}
-                <div ref={end} />
-              </div>
-            </div>
+              {msgs.map((m, i) =>
+                m.role === "user" ? (
+                  <ChatMessage key={i} role="user" content={<span className="whitespace-pre-wrap break-words">{m.text}</span>} />
+                ) : (
+                  <Reply key={i} text={m.text} fresh={Boolean(m.fresh) && i === lastIdx} />
+                )
+              )}
+              {busy && (
+                <ChatMessage role="assistant" name="Assistant" avatar={Avatar} streaming
+                  content={<span role="status" aria-label="The assistant is typing"><DotsLoader className="text-[color:var(--muted)]" label="The assistant is typing" /></span>} />
+              )}
+              {error && (
+                <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">{error}</p>
+              )}
+            </Conversation>
 
             <div className="shrink-0 border-t border-[color:var(--line)]">
               {msgs.length > 0 && more.length > 0 && !busy && (
@@ -297,22 +269,13 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
                   ))}
                 </div>
               )}
-              <form className="flex items-center gap-2 p-3" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-                <div className="relative min-w-0 flex-1">
-                  <input
-                    ref={field} value={input} onChange={(e) => setInput(e.target.value)} maxLength={300}
-                    placeholder="Ask a question…" aria-label="Your question" enterKeyHint="send" autoComplete="off"
-                    className="h-10 w-full rounded-md border border-[color:var(--line)] bg-[color:var(--bg)] px-3 pr-10 text-base outline-none placeholder:text-[color:var(--faint)] focus:border-[color:var(--accent-ink)] sm:text-[0.8125rem]"
-                  />
-                  {input.length >= 240 && (
-                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[color:var(--faint)]">{300 - input.length}</span>
-                  )}
-                </div>
-                <button disabled={busy || input.trim().length < 2} aria-label="Send question"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[color:var(--fg)] text-[color:var(--bg)] transition-opacity disabled:opacity-30">
-                  <Send className="h-4 w-4" />
-                </button>
-              </form>
+              <div className="p-3">
+                <PromptBox
+                  value={input} onValueChange={(v) => setInput(v.slice(0, 300))} onSubmit={(v) => send(v)}
+                  streaming={false} maxLength={300} maxRows={4}
+                  placeholder="Ask a question…"
+                />
+              </div>
               <p className="px-4 pb-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[10.5px] leading-snug text-[color:var(--faint)]">
                 AI can make mistakes. Questions go to Google Gemini and aren’t stored on this site. Don’t share private details. <a href="/privacy" className="underline">Privacy</a>
                 <span className="hidden sm:inline"> · Enter to send · Esc to close</span>

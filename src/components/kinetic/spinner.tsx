@@ -15,7 +15,7 @@ export function Spinner({ size = "md", label = "Loading", className, ...props }:
     <span
       role="status"
       aria-label={label}
-      data-kn-motion
+      data-kn-motion="essential"
       className={cn(
         "inline-block animate-kn-spin rounded-full border-current/25 border-t-current text-accent",
         sizes[size],
@@ -33,7 +33,7 @@ export function DotsLoader({ className, label = "Loading" }: { className?: strin
       {[0, 150, 300].map((d) => (
         <span
           key={d}
-          data-kn-motion
+          data-kn-motion="essential"
           className="size-1.5 animate-kn-pulse rounded-full bg-current"
           style={{ animationDelay: `${d}ms` }}
         />

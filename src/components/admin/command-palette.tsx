@@ -64,15 +64,19 @@ export function CommandPalette() {
 
   const go = useCallback((href: string) => { setOpen(false); router.push(href); }, [router]);
 
+  const term = q.trim().toLowerCase();
+  const match = (label: string) => !term || label.toLowerCase().includes(term);
   const items: CommandItem[] = [
-    ...PAGES.map(([label, href]): CommandItem => ({ id: href, label, group: "Go to", onSelect: () => go(href) })),
-    { id: "new-post", label: "New blog post", group: "Actions", onSelect: () => go("/admin/blog/new") },
-    { id: "request-link", label: "Create testimonial request link", group: "Actions", onSelect: () => go("/admin/requests") },
-    { id: "live-site", label: "View live site", group: "Actions", onSelect: () => window.open("/", "_blank") },
-    { id: "resume", label: "View resume", group: "Actions", onSelect: () => window.open("/resume", "_blank") },
-    { id: "sign-out", label: "Sign out", group: "Actions", onSelect: () => { logout(); } },
+    ...PAGES.filter(([label]) => match(label)).map(([label, href]): CommandItem => ({ id: href, label, group: "Go to", onSelect: () => go(href) })),
+    ...([
+      { id: "new-post", label: "New blog post", onSelect: () => go("/admin/blog/new") },
+      { id: "request-link", label: "Create testimonial request link", onSelect: () => go("/admin/requests") },
+      { id: "live-site", label: "View live site", onSelect: () => window.open("/", "_blank") },
+      { id: "resume", label: "View resume", onSelect: () => window.open("/resume", "_blank") },
+      { id: "sign-out", label: "Sign out", onSelect: () => { logout(); } },
+    ] as CommandItem[]).filter((i) => match(i.label)).map((i) => ({ ...i, group: "Actions" })),
     ...hits.map((h): CommandItem => ({
-      id: `${h.kind}-${h.id}`, label: h.title, group: h.kind, shortcut: h.sub || undefined, forceMount: true, onSelect: () => go(h.href),
+      id: `${h.kind}-${h.id}`, label: h.title, group: h.kind, description: h.sub || undefined, onSelect: () => go(h.href),
     })),
   ];
 
@@ -82,7 +86,8 @@ export function CommandPalette() {
       open={open}
       onOpenChange={setOpen}
       placeholder="Search screens and content…"
-      onSearchChange={setQ}
+      filter={false}
+      onQueryChange={setQ}
     />
   );
 }

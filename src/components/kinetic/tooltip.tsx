@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
+import { useDirectionContext } from "./locale-provider";
 import { cn } from "@kineticui/core";
 
 export type TooltipProps = {
@@ -16,12 +17,13 @@ export type TooltipProps = {
 
 /** Wrap any focusable element. Includes its own provider, so no setup needed. */
 export function Tooltip({ content, shortcut, side = "top", delay = 300, children, className }: TooltipProps) {
+  const dir = useDirectionContext();
   return (
     <TooltipPrimitive.Provider delayDuration={delay}>
       <TooltipPrimitive.Root>
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content
+          <TooltipPrimitive.Content dir={dir}
             side={side}
             sideOffset={8}
             className={cn(
@@ -39,4 +41,3 @@ export function Tooltip({ content, shortcut, side = "top", delay = 300, children
     </TooltipPrimitive.Provider>
   );
 }
-

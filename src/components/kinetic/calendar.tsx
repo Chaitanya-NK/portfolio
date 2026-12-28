@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { cn, useMounted } from "@kineticui/core";
+import { cn, useMounted, logicalKey } from "@kineticui/core";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "@kineticui/icons";
+import { useLocale } from "./locale-provider";
 
 export type DateRange = { from?: Date; to?: Date };
 
@@ -23,13 +24,22 @@ type CalendarBase = {
   className?: string;
 };
 
+/** Same day of the month `n` months away, clamped to the month's last day (31 Jan + 1 month = 28/29 Feb). */
+function addMonths(d: Date, n: number) {
+  const first = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), last));
+}
+
 export type CalendarProps =
   | (CalendarBase & { mode?: "single"; selected?: Date; onSelect?: (date: Date) => void })
   | (CalendarBase & { mode: "range"; selected?: DateRange; onSelect?: (range: DateRange) => void });
 
 /** Month grid with single or range selection and full keyboard support. No date library needed. */
 export function Calendar(props: CalendarProps) {
-  const { weekStartsOn = 0, disabled, locale = "en-US", className } = props;
+  const lc = useLocale();
+  // First day of the week and month names follow the LocaleProvider unless set.
+  const { weekStartsOn = lc.firstDayOfWeek, disabled, locale = lc.locale, className } = props;
   const explicit = props.defaultMonth ?? (props.mode === "range" ? props.selected?.from : props.selected);
   // "This month" and "today" come from the viewer's clock, which the server can't know. Without an
   // explicit month, render a fixed placeholder month hidden until mount, then jump to today, so the
@@ -37,7 +47,10 @@ export function Calendar(props: CalendarProps) {
   const mounted = useMounted();
   const initial = explicit ?? new Date(2000, 0, 1);
   const [month, setMonth] = React.useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
-  const [focus, setFocus] = React.useState<Date>(startOfDay(initial));
+  const picked = props.mode === "range" ? props.selected?.from : props.selected;
+  const [focus, setFocus] = React.useState<Date>(() =>
+    startOfDay(picked && picked.getFullYear() === initial.getFullYear() && picked.getMonth() === initial.getMonth() ? picked : initial),
+  );
   const [hover, setHover] = React.useState<Date>();
   const gridRef = React.useRef<HTMLDivElement>(null);
   const today = mounted ? startOfDay(new Date()) : undefined;
@@ -57,9 +70,14 @@ export function Calendar(props: CalendarProps) {
     return Array.from({ length: 42 }, (_, i) => addDays(first, i - offset));
   }, [month, weekStartsOn]);
 
-  const weekdays = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, 7 + i + weekStartsOn)).slice(0, 2),
-  );
+  const dayNumber = React.useMemo(() => new Intl.NumberFormat(locale, { useGrouping: false }), [locale]);
+  // Two letters for Latin scripts (Mo, Tu); other scripts use their narrow form (月, सो, ن), since
+  // cutting a word to two characters can leave the same prefix for every day.
+  const weekdays = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(2024, 0, 7 + i + weekStartsOn);
+    const short = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(d);
+    return /^[A-Za-zÀ-ÿ]/.test(short) ? short.slice(0, 2) : new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(d);
+  });
 
   const range = props.mode === "range" ? props.selected ?? {} : undefined;
   const choose = (d: Date) => {
@@ -73,9 +91,12 @@ export function Calendar(props: CalendarProps) {
 
   const moveFocus = (d: Date) => {
     setFocus(d);
-    if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+    if (d.getMonth() !== month.getMonth() || d.getFullYear() !== month.getFullYear()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
     requestAnimationFrame(() => gridRef.current?.querySelector<HTMLButtonElement>('[data-focus="true"]')?.focus());
   };
+
+  // After the month buttons move the view, keep one tab stop in the grid: the focused day if shown, else the 1st.
+  const focusVisible = focus.getMonth() === month.getMonth() && focus.getFullYear() === month.getFullYear();
 
   const inRange = (d: Date) => {
     if (!range?.from) return false;
@@ -88,21 +109,21 @@ export function Calendar(props: CalendarProps) {
   return (
     <div className={cn("w-[280px] select-none", className)} style={waiting ? { visibility: "hidden" } : undefined}>
       <div className="mb-3 flex items-center justify-between">
-        <button type="button" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-overlay hover:text-foreground">
+        <button type="button" aria-label={lc.t("previousMonth")} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-overlay hover:text-foreground">
           <ChevronLeftIcon size={16} />
         </button>
         <span aria-live="polite" className="text-sm font-semibold">
           {new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month)}
         </span>
-        <button type="button" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-overlay hover:text-foreground">
+        <button type="button" aria-label={lc.t("nextMonth")} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-overlay hover:text-foreground">
           <ChevronRightIcon size={16} />
         </button>
       </div>
-      <div role="grid" ref={gridRef} className="grid grid-cols-7 gap-y-1 text-center text-sm" onPointerLeave={() => setHover(undefined)}>
+      <div role="grid" aria-label={new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month)} ref={gridRef} className="grid grid-cols-7 gap-y-1 text-center text-sm" onPointerLeave={() => setHover(undefined)}>
         {/* Rows use display:contents so the 7-column grid layout is untouched while assistive tech sees a proper grid. */}
         <div role="row" className="contents">
-          {weekdays.map((w) => (
-            <span key={w} role="columnheader" className="pb-1 text-[11px] text-subtle">{w}</span>
+          {weekdays.map((w, i) => (
+            <span key={i} role="columnheader" className="pb-1 text-[11px] text-subtle">{w}</span>
           ))}
         </div>
         {Array.from({ length: Math.ceil(days.length / 7) }, (_, week) => (
@@ -114,7 +135,7 @@ export function Calendar(props: CalendarProps) {
           const edge = range && (sameDay(d, range.from) || sameDay(d, range.to));
           // Edges win: a range ending at 23:59 would otherwise make its last day both edge and middle.
           const mid = range && !edge && inRange(d);
-          const isFocus = sameDay(d, focus);
+          const isFocus = focusVisible ? sameDay(d, focus) : sameDay(d, month);
           return (
             <span key={d.toISOString()} role="gridcell" aria-selected={selectedSingle || edge || mid || undefined} className={cn("flex justify-center", mid && "bg-accent-soft")}>
               <button
@@ -129,10 +150,20 @@ export function Calendar(props: CalendarProps) {
                 }}
                 onPointerEnter={() => setHover(d)}
                 onKeyDown={(e) => {
+                  // WAI-ARIA date grid keys: arrows by day/week, Home/End to the week's ends,
+                  // PageUp/PageDown by month, with Shift by year.
                   const map: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-                  if (map[e.key] !== undefined) {
+                  const col = (d.getDay() - weekStartsOn + 7) % 7;
+                  const key = logicalKey(e.key, e.currentTarget);
+                  if (map[key] !== undefined) {
                     e.preventDefault();
-                    moveFocus(addDays(d, map[e.key]!));
+                    moveFocus(addDays(d, map[key]!));
+                  } else if (e.key === "Home" || e.key === "End") {
+                    e.preventDefault();
+                    moveFocus(addDays(d, e.key === "Home" ? -col : 6 - col));
+                  } else if (e.key === "PageUp" || e.key === "PageDown") {
+                    e.preventDefault();
+                    moveFocus(addMonths(d, (e.key === "PageUp" ? -1 : 1) * (e.shiftKey ? 12 : 1)));
                   } else if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     choose(d);
@@ -147,7 +178,7 @@ export function Calendar(props: CalendarProps) {
                   mid && "rounded-none text-accent-soft-foreground",
                 )}
               >
-                {d.getDate()}
+                {dayNumber.format(d.getDate())}
               </button>
             </span>
           );
@@ -163,7 +194,7 @@ const fmt = (d: Date | undefined, locale: string) =>
   d ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(d) : "";
 
 const triggerClass =
-  "flex h-11 w-full items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 text-left text-sm text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--kn-ring)] data-[state=open]:border-accent";
+  "flex h-11 w-full items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 text-start text-sm text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-accent focus-visible:shadow-[0_0_0_4px_var(--kn-ring)] data-[state=open]:border-accent";
 
 export type DatePickerProps = {
   value?: Date;
@@ -178,7 +209,10 @@ export type DatePickerProps = {
 };
 
 /** Button that opens a Calendar in a popover. */
-export function DatePicker({ value, onValueChange, placeholder = "Pick a date", disabled, locale = "en-US", className, id, "aria-label": ariaLabel }: DatePickerProps) {
+export function DatePicker({ value, onValueChange, placeholder: placeholderProp, disabled, locale: localeProp, className, id, "aria-label": ariaLabel }: DatePickerProps) {
+  const lc = useLocale();
+  const placeholder = placeholderProp ?? lc.t("pickDate");
+  const locale = localeProp ?? lc.locale;
   const [open, setOpen] = React.useState(false);
   const [internal, setInternal] = React.useState<Date | undefined>(value);
   const selected = value ?? internal;
@@ -224,7 +258,10 @@ const defaultPresets = [
 ];
 
 /** Range picker with presets. */
-export function DateRangePicker({ value, onValueChange, placeholder = "Select dates", presets = defaultPresets, locale = "en-US", className }: DateRangePickerProps) {
+export function DateRangePicker({ value, onValueChange, placeholder: placeholderProp, presets = defaultPresets, locale: localeProp, className }: DateRangePickerProps) {
+  const lc = useLocale();
+  const placeholder = placeholderProp ?? lc.t("selectDates");
+  const locale = localeProp ?? lc.locale;
   const [open, setOpen] = React.useState(false);
   const [internal, setInternal] = React.useState<DateRange>(value ?? {});
   const range = value ?? internal;
@@ -256,4 +293,3 @@ export function DateRangePicker({ value, onValueChange, placeholder = "Select da
     </PopoverPrimitive.Root>
   );
 }
-

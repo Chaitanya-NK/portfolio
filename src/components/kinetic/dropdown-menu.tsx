@@ -2,10 +2,15 @@
 
 import * as React from "react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
+import { useResolvedDirection } from "./locale-provider";
 import { cn } from "@kineticui/core";
 import { CheckIcon, ChevronRightIcon } from "@kineticui/icons";
 
-export const DropdownMenu = MenuPrimitive.Root;
+/** Root. Follows the nearest DirectionProvider, else the page's dir, so submenus open the right way. */
+export function DropdownMenu(props: React.ComponentProps<typeof MenuPrimitive.Root>) {
+  const dir = useResolvedDirection();
+  return <MenuPrimitive.Root dir={dir} {...props} />;
+}
 export const DropdownMenuTrigger = MenuPrimitive.Trigger;
 export const DropdownMenuGroup = MenuPrimitive.Group;
 export const DropdownMenuSub = MenuPrimitive.Sub;
@@ -36,7 +41,7 @@ export const DropdownMenuItem = React.forwardRef<
     {...props}
   >
     {children}
-    {shortcut ? <span className="ml-auto font-mono text-[11px] text-subtle">{shortcut}</span> : null}
+    {shortcut ? <span className="ms-auto font-mono text-[11px] text-subtle">{shortcut}</span> : null}
   </MenuPrimitive.Item>
 ));
 DropdownMenuItem.displayName = "DropdownMenuItem";
@@ -45,8 +50,8 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof MenuPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>
 >(({ className, children, ...props }, ref) => (
-  <MenuPrimitive.CheckboxItem ref={ref} className={cn(item, "pl-8", className)} {...props}>
-    <span className="absolute left-2.5 flex size-4 items-center justify-center rounded-[5px] border border-border-strong data-[state=checked]:border-accent">
+  <MenuPrimitive.CheckboxItem ref={ref} className={cn(item, "ps-8", className)} {...props}>
+    <span className="absolute inset-s-2.5 flex size-4 items-center justify-center rounded-[5px] border border-border-strong data-[state=checked]:border-accent">
       <MenuPrimitive.ItemIndicator className="flex size-4 items-center justify-center rounded-[5px] bg-accent">
         <CheckIcon size={11} strokeWidth={3} className="!size-3 !text-accent-foreground" />
       </MenuPrimitive.ItemIndicator>
@@ -60,9 +65,9 @@ export const DropdownMenuRadioItem = React.forwardRef<
   React.ElementRef<typeof MenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof MenuPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
-  <MenuPrimitive.RadioItem ref={ref} className={cn(item, "pr-8", className)} {...props}>
+  <MenuPrimitive.RadioItem ref={ref} className={cn(item, "pe-8", className)} {...props}>
     {children}
-    <MenuPrimitive.ItemIndicator className="absolute right-3 size-2 rounded-full bg-accent" />
+    <MenuPrimitive.ItemIndicator className="absolute inset-e-3 size-2 rounded-full bg-accent" />
   </MenuPrimitive.RadioItem>
 ));
 DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
@@ -81,7 +86,7 @@ export const DropdownMenuSubTrigger = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <MenuPrimitive.SubTrigger ref={ref} className={cn(item, "data-[state=open]:bg-surface-overlay", className)} {...props}>
     {children}
-    <ChevronRightIcon className="ml-auto" />
+    <ChevronRightIcon className="ms-auto" />
   </MenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
@@ -95,4 +100,3 @@ export const DropdownMenuSubContent = React.forwardRef<
   </MenuPrimitive.Portal>
 ));
 DropdownMenuSubContent.displayName = "DropdownMenuSubContent";
-

@@ -60,4 +60,3 @@ export function Kbd({ className, ...props }: React.HTMLAttributes<HTMLElement>) 
     />
   );
 }
-

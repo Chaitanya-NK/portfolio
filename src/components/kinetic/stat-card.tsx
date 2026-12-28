@@ -44,4 +44,3 @@ export function StatCard({ label, value, delta, invertDelta, hint, icon, chart, 
     </div>
   );
 }
-
