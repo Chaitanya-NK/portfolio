@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +14,7 @@ async function Loader() {
 export default function Page() {
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">Resume versions</h1>
+      <AdminHeader title="Resume versions" />
       <p className="mb-6 text-sm text-neutral-600">Tailored resumes at their own links, for example <code>/resume/devops</code>. They aren’t linked from your site and search engines can’t see them.</p>
       <Suspense fallback={<p>Loading…</p>}><Loader /></Suspense>
     </div>

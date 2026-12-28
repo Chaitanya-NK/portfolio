@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +14,7 @@ async function Loader() {
 export default function Page() {
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">Notes</h1>
-      <p className="mb-6 text-sm text-neutral-600">Short “today I learned” updates. Pinned notes stay on top. The latest six show on your home page.</p>
+      <AdminHeader title="Notes" description="Short “today I learned” updates. Pinned notes stay on top. The latest six show on your home page." />
       <Suspense fallback={<p>Loading…</p>}><Loader /></Suspense>
     </div>
   );

@@ -262,7 +262,7 @@ export function AskWidget({ name }: { name?: string | null; photo?: string | nul
 
             <div className="shrink-0 border-t border-[color:var(--line)]">
               {msgs.length > 0 && more.length > 0 && !busy && (
-                <div className="flex gap-1.5 overflow-x-auto px-3 pt-3">
+                <div className="flex gap-1.5 overflow-x-auto px-3 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {more.map((s) => (
                     <button key={s} type="button" onClick={() => send(s)}
                       className="min-h-8 shrink-0 whitespace-nowrap rounded-md border border-[color:var(--line)] px-2.5 text-[11px] text-[color:var(--muted)] transition-colors hover:border-[color:var(--accent-ink)] hover:text-[color:var(--fg)]">{s}</button>

@@ -1,3 +1,4 @@
+import { AdminHeader } from "@/components/admin/admin-header";
 import { DEFAULT_ACCENT } from "@/lib/site/theme";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -17,10 +18,7 @@ async function Loader({ params }: { params: Promise<{ entity: string }> }) {
   const accent = (prof?.theme as { accent?: string } | null)?.accent || DEFAULT_ACCENT;
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-semibold">{cfg.title}</h1>
-      <p className="mb-6 text-sm text-neutral-600">
-        Drag to reorder, toggle to publish or hide, and edit anything. Changes appear on the public site.
-      </p>
+      <AdminHeader title={cfg.title} description="Drag to reorder, toggle to publish or hide, and edit anything. Changes appear on the public site." />
       <ContentManager entity={entity} cfg={cfg} initial={data ?? []} accent={accent} />
     </div>
   );

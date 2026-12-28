@@ -81,14 +81,14 @@ export function Conversation({ stickToBottom = true, showScrollButton = true, th
 
   return (
     <ConversationCtx.Provider value={{ atBottom, scrollToBottom, unread }}>
-      <div className={cn("relative min-h-0 flex-1", className)}>
+      <div className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
         <div
           ref={scroller}
           role="log"
           aria-label={label}
           aria-live="polite"
           tabIndex={0}
-          className="size-full overflow-y-auto overscroll-contain outline-none [scrollbar-color:var(--kn-border-strong)_transparent] [scrollbar-width:thin]"
+          className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain outline-none [scrollbar-color:var(--kn-border-strong)_transparent] [scrollbar-width:thin]"
         >
           <div ref={content} className={cn("flex flex-col gap-6 p-4", contentClassName)}>
             {children}

@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { updateProfile, type FormState } from "./actions";
 import { Button } from "@/components/kinetic/button";
 import { Input, Textarea } from "@/components/kinetic/input";
@@ -8,6 +8,8 @@ import { FileUpload } from "@/components/admin/file-upload";
 import { PronunciationEditor } from "@/components/admin/pronunciation-editor";
 import { AiTextAssist, domField } from "@/components/admin/ai-assist";
 import { aiBio, aiProfileMeta } from "@/app/admin/ai-actions";
+import { UnsavedBar } from "@/components/admin/unsaved-bar";
+import { useDirty } from "@/components/admin/use-dirty";
 import { StatsEditor, SocialsEditor } from "@/components/admin/list-editors";
 
 type P = Record<string, any>;
@@ -18,8 +20,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 export function ProfileForm({ p }: { p: P }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, null);
+  const form = useRef<HTMLFormElement>(null);
+  const dirty = useDirty(form, state);
   return (
-    <form action={action} className="grid max-w-none items-start gap-6 xl:grid-cols-2">
+    <form ref={form} action={action} className="grid max-w-none items-start gap-6 xl:grid-cols-2">
       <Card className="xl:col-span-2">
         <CardHeader><CardTitle>Basics</CardTitle></CardHeader>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -64,6 +68,7 @@ export function ProfileForm({ p }: { p: P }) {
         <Button type="submit" disabled={pending} size="sm">{pending ? "Saving…" : "Save profile"}</Button>
         {state && <span className={`text-sm ${state.ok ? "text-green-600" : "text-red-600"}`}>{state.message}</span>}
       </div>
+      <UnsavedBar show={dirty} pending={pending} onDiscard={() => window.location.reload()} />
     </form>
   );
 }
