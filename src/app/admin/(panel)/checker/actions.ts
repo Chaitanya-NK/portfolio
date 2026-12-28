@@ -55,6 +55,8 @@ async function probe(raw: string): Promise<{ status: number | null; kind: "ok" |
     }
     if (res.status < 400) return { status: res.status, kind: "ok", note: "OK" };
     if (res.status === 404 || res.status === 410) return { status: res.status, kind: "broken", note: "Page not found" };
+    // LinkedIn and a few others answer bots with non-standard codes such as 999; that says nothing about the link
+    if (res.status > 599) return { status: res.status, kind: "unverified", note: "The site blocks automated checks" };
     if (res.status >= 500) return { status: res.status, kind: "broken", note: "Server error" };
     return { status: res.status, kind: "unverified", note: "The site blocks automated checks" };
   }
